@@ -80,7 +80,7 @@ function header(active) {
       <button class="btn small ghost" onclick="logout()">Log out · خروج</button>`;
   });
   const f = document.createElement('footer'); f.className = 'mk';
-  f.innerHTML = `© 2026 WARD LLC · Sharjah Media City (Shams) · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/conduct.html">Seller code</a> · <a href="/market/data-request.html">Your data · بياناتك</a>`;
+  f.innerHTML = `© 2026 WARD LLC · Sharjah Media City (Shams) · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/returns.html">Returns · الإرجاع</a> · <a href="/conduct.html">Seller code</a> · <a href="/market/data-request.html">Your data · بياناتك</a>`;
   document.body.appendChild(f);
   Cart.badge();
 }
