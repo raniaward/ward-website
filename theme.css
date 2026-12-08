@@ -7,3 +7,4 @@ h3{color:var(--gold-d)!important}
 a{color:var(--gold-d)}
 h1:after{content:"";display:block;width:56px;height:2px;background:var(--gold);margin-top:10px}
 [dir=rtl] h1,[dir=rtl] h2,.ar{font-family:'IBM Plex Sans Arabic','Amiri',sans-serif!important}
+.note{background:#fff!important;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:0!important}.toc{border-radius:0!important;border:1px solid var(--line)}
