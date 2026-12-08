@@ -117,8 +117,10 @@ body.arabic .ticker .run{animation-name:tickr}
 @media (prefers-reduced-motion:reduce){.ticker .run{animation:none}}
 .slot.taken{border:2px solid #fff;background:#fff8f0;color:#85000f}
 .slot.taken b{font-size:13px;letter-spacing:3px;color:#c0313f}
-.slot.taken .logos{display:flex;justify-content:center;gap:18px;margin:12px 0 4px;opacity:1}
-.slot.taken .logos img{height:64px;width:auto;background:#fff;border-radius:10px;padding:4px}
+.slot.taken .spons{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px;opacity:1;font-size:inherit}
+.slot.taken .sp{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:12px;padding:22px 28px;width:100%;box-sizing:border-box;opacity:1}
+.slot.taken .sp img{display:block;height:auto;max-width:100%}
+.slot.taken .sp .cap{display:block;margin-top:10px;font-size:13px;letter-spacing:2px;color:#1A1A1A;opacity:1}
 .slot.taken .bb{display:block;font-family:Georgia,serif;font-size:24px;font-weight:700;margin-top:6px;opacity:1}
 .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}
 .tags span{background:#fff;border:1px solid #d9dfc8;color:var(--red);border-radius:20px;padding:6px 14px;font:14px Arial,sans-serif}
@@ -232,7 +234,7 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <button class="lang notranslate" onclick="setLang(!document.body.classList.contains('arabic'))"><span class="en">العربية</span><span class="ar">English</span></button>
 </div>
 </div></header>
-<div class="ticker" aria-label="WARD Platinum Founding Sponsors: The Holiday Homes Service Co. and BusyBees Group"><div class="run"><a href="#partners-sponsors"><b>PLATINUM FOUNDING SPONSORS · الرعاة المؤسِّسون</b>&nbsp;&nbsp; <img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture5.png" alt="The Holiday Homes Service Co. logo" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;vertical-align:middle;margin-inline-end:8px" loading="lazy">The Holiday Homes Service Co. &nbsp;·&nbsp; <img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture1.png" alt="BusyBees Group logo" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;vertical-align:middle;margin-inline-end:8px" loading="lazy">BusyBees Group</a><a href="#partners-sponsors">Become a WARD sponsor · كن راعياً لورد ←</a><a href="#partners-sponsors"><b>PLATINUM FOUNDING SPONSORS · الرعاة المؤسِّسون</b>&nbsp;&nbsp; <img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture5.png" alt="The Holiday Homes Service Co. logo" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;vertical-align:middle;margin-inline-end:8px" loading="lazy">The Holiday Homes Service Co. &nbsp;·&nbsp; <img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture1.png" alt="BusyBees Group logo" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;vertical-align:middle;margin-inline-end:8px" loading="lazy">BusyBees Group</a><a href="#partners-sponsors">Become a WARD sponsor · كن راعياً لورد ←</a></div></div>
+<div class="ticker" aria-label="WARD Platinum Founding Sponsors: The Holiday Homes Service Co. and BusyBees Group"><div class="run"><a href="#partners-sponsors"><b>PLATINUM FOUNDING SPONSORS · الرعاة المؤسِّسون</b>&nbsp;&nbsp; The Holiday Homes Service Co. &nbsp;·&nbsp; BusyBees Group</a><a href="#partners-sponsors">Become a WARD sponsor · كن راعياً لورد ←</a><a href="#partners-sponsors"><b>PLATINUM FOUNDING SPONSORS · الرعاة المؤسِّسون</b>&nbsp;&nbsp; The Holiday Homes Service Co. &nbsp;·&nbsp; BusyBees Group</a><a href="#partners-sponsors">Become a WARD sponsor · كن راعياً لورد ←</a></div></div>
 
 <div class="wrap">
 
@@ -394,7 +396,7 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <a href="#corporate" class="btn" onclick="topic(2)"><span class="en">Become a partner · Get the deck</span><span class="ar">كن شريكاً · اطلب العرض</span></a>
 </div>
 <div class="slots">
-<div class="slot taken"><b><span class="en">PLATINUM · FOUNDING SPONSORS</span><span class="ar">الرعاة المؤسِّسون · بلاتينيوم</span></b><span class="logos"><img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture5.png" alt="The Holiday Homes Service Co. logo"><img src="https://busybeesgroup.com/wp-content/uploads/2024/03/Picture1.png" alt="BusyBees Group logo"></span><span class="bb">The Holiday Homes Service Co.</span><span class="bb">BusyBees Group</span></div>
+<div class="slot taken"><b><span class="en">PLATINUM · FOUNDING SPONSORS</span><span class="ar">الرعاة المؤسِّسون · بلاتينيوم</span></b><span class="spons"><span class="sp"><img src="sponsors/thhsco.png" alt="The Holiday Homes Service Co." width="120" height="120"></span><span class="sp"><img src="sponsors/busybees.png" alt="BusyBees" width="200" height="95"><span class="cap">BusyBees Group</span></span></span></div>
 <div class="slot"><b>PLATINUM</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
 <div class="slot"><b>GOLD</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
 <div class="slot"><b>SILVER</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
