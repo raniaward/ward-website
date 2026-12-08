@@ -106,6 +106,9 @@ form .btn{width:100%;margin:6px 0 0}
 .slot{border:2px dashed rgba(255,255,255,.55);border-radius:16px;padding:16px;text-align:center;font-family:Arial,sans-serif}
 .slot b{display:block;font-size:18px;letter-spacing:2px}
 .slot span{font-size:13px;opacity:.85}
+.slot.taken{border:2px solid #fff;background:#fff8f0;color:#85000f}
+.slot.taken b{font-size:13px;letter-spacing:3px;color:#c0313f}
+.slot.taken .bb{display:block;font-family:Georgia,serif;font-size:24px;font-weight:700;margin-top:6px;opacity:1}
 .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}
 .tags span{background:#fff;border:1px solid #d9dfc8;color:var(--red);border-radius:20px;padding:6px 14px;font:14px Arial,sans-serif}
 .founder{display:flex;gap:30px;align-items:center;background:#fff;padding:40px;border-radius:24px;box-shadow:0 4px 18px rgba(133,0,15,.08)}
@@ -372,13 +375,14 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <section id="partners-sponsors">
 <div class="sponsor">
 <div>
-<span class="badge"><span class="en">Founding sponsors · spots open</span><span class="ar">الرعاة المؤسِّسون · أماكن متاحة</span></span>
+<span class="badge"><span class="en">Founding sponsors · limited spots</span><span class="ar">الرعاة المؤسِّسون · أماكن محدودة</span></span>
 <h2 class="en">Strategic partnership, not just a logo</h2><h2 class="ar">شراكة استراتيجية، لا مجرد شعار</h2>
 <p class="en">Become a founding partner of WARD in the UAE. Partnerships can include brand presence on wardworld.org, sponsored growth vouchers for women entrepreneurs, women's entrepreneurship programmes and social-impact reporting for your ESG goals.</p>
 <p class="ar">كن شريكاً مؤسِّساً لورد في الإمارات. يمكن أن تشمل الشراكة حضور علامتك على موقع ورد، وقسائم نمو مموّلة لرائدات الأعمال، وبرامج لريادة المرأة، وتقارير أثر اجتماعي تدعم أهدافك في الاستدامة والحوكمة.</p>
 <a href="#corporate" class="btn" onclick="topic(2)"><span class="en">Become a partner · Get the deck</span><span class="ar">كن شريكاً · اطلب العرض</span></a>
 </div>
 <div class="slots">
+<div class="slot taken"><b><span class="en">FOUNDING SPONSOR</span><span class="ar">الراعي المؤسِّس</span></b><span class="bb">BusyBees Group</span></div>
 <div class="slot"><b>PLATINUM</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
 <div class="slot"><b>GOLD</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
 <div class="slot"><b>SILVER</b><span class="en">Your logo here</span><span class="ar">شعارك هنا</span></div>
