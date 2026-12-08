@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap');
 :root{--red:#85000f;--rose:#c0313f;--sage:#93a376;--mist:#e6ead9;--cream:#f6f4ec;--ink:#2a1a1c;--line:#dcd8c8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,Tahoma,sans-serif;color:var(--ink);background:var(--cream);line-height:1.5;font-size:15px}
@@ -77,3 +78,24 @@ footer.mk{text-align:center;padding:24px;font-size:13px;color:#6b6458}
 .hrs{display:inline-block;margin-top:4px;font-size:12.5px;color:#4f5b2f;background:var(--mist);border-radius:12px;padding:2px 9px}
 .story{background:var(--cream);border-inline-start:0;border-radius:14px;padding:12px 16px;margin:12px 0}
 .giftbox{background:var(--cream);border-radius:14px;padding:10px 14px;margin:6px 0 12px}
+/* ===== WARD theme: gold · black · beige ===== */
+:root{--red:#111;--rose:#7F6224;--gold:#B8913A;--gold-d:#7F6224;--sage:#B8913A;--mist:#F3ECE1;--cream:#F3ECE1;--ink:#1d1a16;--line:#E4D8C4}
+body{font-family:'Inter','IBM Plex Sans Arabic',Arial,sans-serif}
+.ar{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+a{color:var(--gold-d)}
+.top{border-bottom:2px solid var(--gold)}
+.top nav a{border-radius:0;text-transform:uppercase;letter-spacing:1px;font-size:12.5px;color:#111}
+.top nav a.on{background:transparent;border-bottom:1px solid var(--gold)}
+.cartlink{background:var(--gold)!important;color:#111!important}
+h1,h2{font-family:'Fraunces',Georgia,serif;font-weight:300;color:#111;letter-spacing:-.5px}
+.btn{background:var(--gold);color:#111;border-radius:0;text-transform:uppercase;letter-spacing:1px;font-size:13px;font-weight:600}
+.btn:hover{background:#111;color:var(--gold)}
+.btn.ghost{background:transparent;color:#111;border:1px solid #111}
+.btn.ghost:hover{background:#111;color:var(--gold)}
+input,select,textarea{border-color:var(--line);border-radius:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.card,.prod{border-radius:0;box-shadow:none;border:1px solid var(--line)}
+.prod:hover{border-color:var(--gold)}
+.chip{border-radius:0;text-transform:uppercase;letter-spacing:.8px;font-size:12px}
+.chip.on{background:#111;color:var(--gold);border-color:#111}
+.price{color:var(--gold-d)}
