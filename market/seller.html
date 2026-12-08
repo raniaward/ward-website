@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seller Centre · مركز البائعات — WARD</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=14">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=15">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="ward.js?v=15"></script>
 </head>
@@ -153,6 +153,9 @@ function editProd(id) {
     <div id="vvBox"><label>Buyer can spend (AED) — optional bonus · قيمة الصرف</label><input name="voucher_value" type="number" step="0.01" min="1" value="${p.voucher_value || ''}" placeholder="e.g. pay 1000 → spend 1200"></div>
     <div class="note" id="keep"></div>
     <label>Description · الوصف</label><textarea name="description" rows="4" maxlength="2000">${esc(p.description)}</textarea>
+    <div id="storyBox"><label>The story of this piece (optional) · قصة القطعة</label><textarea name="story" rows="3" maxlength="1500" placeholder="How you make it, what inspired it, who it is for. Your own words. · إزاي بتعمليها، وإيه اللي ألهمك، ولمين. بكلامك إنتي.">${esc(p.story || '')}</textarea>
+    <label>Hours of work for one piece (optional) · كام ساعة شغل في القطعة</label><input name="hours_to_make" type="number" min="0" max="2000" step="1" value="${p.hours_to_make ?? ''}" style="max-width:140px">
+    <p class="muted" style="margin:-4px 0 10px">Only write the real number. Buyers love to see the effort behind a handmade piece. · اكتبي الرقم الحقيقي بس.</p></div>
     <label>Photos (up to 4, max 5 MB each) · صور المنتج</label>
     <div class="imgs" id="imgs"></div><input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple>
     <button class="btn" id="saveBtn">Save · حفظ</button>
@@ -161,7 +164,7 @@ function editProd(id) {
   const keep = () => { const f = new FormData($('#pf')); const pr = parseFloat(f.get('price')) || 0;
     const k = f.get('kind') === 'voucher' ? { comm: pr * 0.10, keep: pr * 0.90 } : sellerKeeps(pr, f.get('category'), SELLER.plan);
     $('#keep').innerHTML = pr ? `On a sale of ${aed(pr)}: WARD commission ${aed(k.comm)} → <b>you receive about ${aed(k.keep)}</b> (card payments also pass the card provider's fee at cost).<br><span class="ar">لو اتباع بـ ${pr} درهم: عمولة وَرد ${k.comm.toFixed(2)} ← هيوصلك تقريباً ${k.keep.toFixed(2)} درهم.</span>` : 'Enter a price to see what you receive. · اكتبي السعر عشان تشوفي هيوصلك كام.'; };
-  const kindUI = () => { const v = $('#kind').value === 'voucher'; $('#stockBox').style.display = v ? 'none' : ''; $('#vvBox').style.display = v ? '' : 'none';
+  const kindUI = () => { const v = $('#kind').value === 'voucher'; $('#stockBox').style.display = v ? 'none' : ''; $('#vvBox').style.display = v ? '' : 'none'; $('#storyBox').style.display = v ? 'none' : '';
     $('#vhint').textContent = v ? 'Advance Purchase Voucher (WARD Bible): the buyer pays now, you receive the money (minus WARD 10% fee) as working capital today, and after one year she spends more value at your shop — default +20% (pay 1,000 → spend 1,200). You can change the spend value. · قسيمة الشراء المسبق: العميلة تدفع دلوقتي، وإنتي تاخدي الفلوس (ناقص 10% رسوم وَرد) رأس مال النهارده، وبعد سنة تصرف قيمة أكبر في متجرك، الافتراضي 20% زيادة.' : ''; };
   $('#pf').oninput = (e) => { if ($('#kind').value === 'voucher' && e && e.target && e.target.name === 'price') { const vv = $('input[name=voucher_value]'); if (!vv.dataset.touched) vv.value = (Math.round(+e.target.value * 120) / 100) || ''; } if (e && e.target && e.target.name === 'voucher_value') e.target.dataset.touched = 1; keep(); kindUI(); }; keep(); kindUI(); drawImgs();
   $('#file').onchange = async e => {
@@ -176,7 +179,9 @@ function editProd(id) {
   };
   $('#pf').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    const row = { title: f.title, description: f.description, price: +f.price, stock: f.kind === 'voucher' ? 9999 : +f.stock, voucher_value: f.kind === 'voucher' && +f.voucher_value > +f.price ? +f.voucher_value : null, category: f.category, status: f.status, images: EDIT_IMGS, kind: f.kind };
+    const row = { title: f.title, description: f.description, price: +f.price, stock: f.kind === 'voucher' ? 9999 : +f.stock, voucher_value: f.kind === 'voucher' && +f.voucher_value > +f.price ? +f.voucher_value : null, category: f.category, status: f.status, images: EDIT_IMGS, kind: f.kind,
+      story: f.kind === 'voucher' ? null : ((f.story || '').trim() || null),
+      hours_to_make: f.kind === 'voucher' || f.hours_to_make === '' || f.hours_to_make == null ? null : Math.max(0, Math.min(2000, parseInt(f.hours_to_make) || 0)) };
     $('#saveBtn').disabled = true;
     const { error } = id ? await sb.from('products').update(row).eq('id', id) : await sb.from('products').insert({ ...row, seller_id: USER.id });
     if (error) { $('#saveBtn').disabled = false; return toast(errMsg(error)); }

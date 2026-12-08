@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cart · السلة — WARD</title>
-<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=14">
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=15">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="ward.js?v=15"></script>
 </head>
@@ -23,7 +23,11 @@
         <div><label>Emirate · الإمارة</label><select name="emirate" required>${''}</select></div>
       </div>
       <div id="addrBox"><label>Delivery address · عنوان التوصيل</label><textarea name="address" rows="2" required maxlength="300"></textarea></div>
-      <label>Notes for the seller (optional) · ملاحظات</label><textarea name="notes" rows="2" maxlength="300"></textarea>
+      <label>Notes for the seller (optional) · ملاحظات</label><textarea name="notes" rows="2" maxlength="150"></textarea>
+      <div class="giftbox"><label style="font-weight:normal"><input type="checkbox" name="gift" id="giftChk" style="width:auto;margin:0 6px"> 🎁 This is a gift · ده هدية</label>
+        <div id="giftMsgBox" style="display:none"><label>Gift message (printed or written on a card) · رسالة الهدية</label>
+        <textarea name="gift_msg" rows="2" maxlength="140" placeholder="e.g. Happy birthday Mama, with love · كل سنة وإنتي طيبة يا ماما"></textarea>
+        <p class="muted" style="margin:0">The seller adds your message to the parcel and leaves the price out. · البائعة بتحط رسالتك مع الطلب ومن غير سعر.</p></div></div>
       <label>Payment · الدفع</label>
       <div style="margin:6px 0 12px;line-height:2">
         <label style="font-weight:normal"><input type="radio" name="pay" value="cod" checked style="width:auto;margin:0 6px"> Cash on delivery · الدفع عند الاستلام <span class="muted" id="codFee"></span></label>
@@ -130,6 +134,14 @@ function summary() {
     <p class="muted" style="margin-top:6px">${needAddr ? 'Each shop sends its own delivery. · كل متجر بيوصّل طلبه.' : 'Advance Purchase Vouchers only — no delivery needed. · قسائم بس، مفيش توصيل.'}</p>`;
 }
 
+$('#giftChk').onchange = e => { $('#giftMsgBox').style.display = e.target.checked ? '' : 'none'; };
+function buildNotes(f) {
+  const notes = (f.get('notes') || '').trim();
+  if (!f.get('gift')) return notes || null;
+  const msg = (f.get('gift_msg') || '').trim();
+  const gift = '🎁 GIFT · هدية (no price in the parcel)' + (msg ? ' · Message: "' + msg + '"' : '');
+  return (gift + (notes ? ' · ' + notes : '')).slice(0, 300);
+}
 $('#cf').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), b = $('#placeBtn');
@@ -137,7 +149,7 @@ $('#cf').onsubmit = async e => {
   const { data, error } = await sb.rpc('place_order', {
     p_items: Cart.get().map(i => ({ product_id: i.id, qty: i.qty })),
     p_name: f.get('name'), p_phone: f.get('phone'), p_email: f.get('email') || null,
-    p_address: f.get('address'), p_emirate: f.get('emirate'), p_payment: f.get('pay'), p_notes: f.get('notes') || null, p_voucher: VOUCHER ? VOUCHER.code : null
+    p_address: f.get('address'), p_emirate: f.get('emirate'), p_payment: f.get('pay'), p_notes: buildNotes(f), p_voucher: VOUCHER ? VOUCHER.code : null
   });
   if (error) { toast(errMsg(error)); b.disabled = false; b.textContent = 'Place order · أكّدي الطلب'; return; }
   try { localStorage.setItem('ward_phone', f.get('phone')); } catch {}

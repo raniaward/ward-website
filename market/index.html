@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WARD Shop · سوق وَرد</title>
 <meta name="description" content="Shop products and Advance Purchase Vouchers from women-owned businesses across the UAE.">
-<link rel="canonical" href="https://wardworld.org/market/"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=14">
+<link rel="canonical" href="https://wardworld.org/market/"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=15">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="ward.js?v=15"></script>
 </head>
@@ -30,13 +30,14 @@ let ALL = [], SHOPS = [], CAT = '', PR = {}, SR = {}, SELLER = new URLSearchPara
 async function init() {
   await loadRates();
   $('#chips').innerHTML = `<button class="chip on" data-c="">All · الكل</button>
+    <button class="chip" data-c="fav">♥ My favourites · المفضّلة</button>
     <button class="chip" data-c="voucher">🌱 Advance Purchase Vouchers · قسائم الشراء المسبق</button>` +
     RATES.map(r => `<button class="chip" data-c="${r.key}">${esc(r.name_en)} · ${esc(r.name_ar)}</button>`).join('');
   $$('#chips .chip').forEach(b => b.onclick = () => { CAT = b.dataset.c; $$('#chips .chip').forEach(x => x.classList.toggle('on', x === b)); render(); });
   const qc = new URLSearchParams(location.search).get('cat');
   if (qc) { const ch = $$('#chips .chip').find(x => x.dataset.c === qc); if (ch) { CAT = qc; $$('#chips .chip').forEach(x => x.classList.toggle('on', x === ch)); } }
 
-  let q = sb.from('products').select('id,title,description,price,voucher_value,category,stock,images,kind,seller_id,sellers!inner(shop_name,slug,emirate,status,paused_until,pause_message,lead_time_days)')
+  let q = sb.from('products').select('id,title,description,story,hours_to_make,price,voucher_value,category,stock,images,kind,seller_id,sellers!inner(shop_name,slug,emirate,status,paused_until,pause_message,lead_time_days)')
     .eq('status', 'active').eq('sellers.status', 'approved').order('created_at', { ascending: false }).limit(300);
   if (SELLER) q = q.eq('sellers.slug', SELLER);
   const [{ data, error }, pr, sr, sh] = await Promise.all([q, sb.from('product_ratings').select('*'), sb.from('seller_ratings').select('*'),
@@ -70,7 +71,7 @@ async function shopHeader() {
 }
 
 function renderShops() {
-  if (SELLER || CAT === 'voucher') { $('#shops').innerHTML = ''; return; }
+  if (SELLER || CAT === 'voucher' || CAT === 'fav') { $('#shops').innerHTML = ''; return; }
   const ids = new Set(ALL.filter(p => p.kind !== 'voucher' && (!CAT || p.category === CAT)).map(p => p.seller_id));
   const list = SHOPS.filter(s => ids.has(s.id) || (CAT && s.category === CAT));
   if (!list.length) { $('#shops').innerHTML = ''; return; }
@@ -83,19 +84,21 @@ function renderShops() {
 function render() {
   renderShops();
   const t = $('#q').value.trim().toLowerCase();
-  const list = ALL.filter(p => ((!CAT && (SELLER || p.kind !== 'voucher')) || (CAT && (CAT === 'voucher' ? p.kind === 'voucher' : p.category === CAT && p.kind !== 'voucher')))
+  const list = ALL.filter(p => ((!CAT && (SELLER || p.kind !== 'voucher')) || (CAT === 'fav' && Fav.has(p.id)) || (CAT && CAT !== 'fav' && (CAT === 'voucher' ? p.kind === 'voucher' : p.category === CAT && p.kind !== 'voucher')))
     && (!t || (p.title + ' ' + (p.description || '') + ' ' + p.sellers.shop_name).toLowerCase().includes(t)));
   if (!list.length) {
     $('#grid').innerHTML = `<div class="empty" style="grid-column:1/-1">
-      <p><b>${ALL.length ? 'Nothing here yet.' : 'The first shops are being onboarded now.'}</b></p>
+      <p><b>${CAT === 'fav' ? 'No favourites yet. Tap ♡ on any product to save it here.' : ALL.length ? 'Nothing here yet.' : 'The first shops are being onboarded now.'}</b></p>${CAT === 'fav' ? '<p class="ar">لسه مفيش مفضّلة. دوسي ♡ على أي منتج عشان تحفظيه هنا.</p>' : ''}
       <p class="ar">${ALL.length ? 'لسه مفيش منتجات هنا.' : 'أول المتاجر بتنضم دلوقتي — قريباً هتلاقي منتجاتهم هنا.'}</p>
       <p style="margin-top:14px"><a class="btn" href="/market/seller.html">Open your shop · افتحي متجرك</a></p></div>`;
     return;
   }
-  $('#grid').innerHTML = list.map(p => { const r = PR[p.id] || {}; return `<div class="prod" onclick="openPM(${p.id})">
+  $('#grid').innerHTML = list.map(p => { const r = PR[p.id] || {}; return `<div class="prod" onclick="openPM(${p.id})" style="position:relative">
+    <button class="fav ${Fav.has(p.id) ? 'on' : ''}" aria-label="Save to favourites · حفظ في المفضّلة" onclick="event.stopPropagation();toggleFav(${p.id})">${Fav.has(p.id) ? '♥' : '♡'}</button>
     <div class="ph" style="background-image:url('${esc(imgUrl(p.images[0]))}')"></div>
     <div class="in">${p.kind === 'voucher' ? '<span class="vbadge">🌱 Advance Purchase Voucher</span>' : ''}<b>${esc(p.title)}</b>
     <span class="muted">${esc(p.sellers.shop_name)}</span><br><span class="price">${aed(p.price)}</span>
+    ${p.hours_to_make ? `<br><span class="hrs">⏳ ${p.hours_to_make} h of handwork · ${p.hours_to_make} ساعة شغل</span>` : ''}
     ${p.kind !== 'voucher' && p.stock < 1 ? ' <span class="tag cancelled">sold out</span>' : ''}
     <div>${stars(r.avg_rating, r.review_count)}</div></div></div>`; }).join('');
 }
@@ -113,15 +116,19 @@ async function openPM(id) {
       <h2 style="margin-top:4px">${esc(p.title)}</h2>
       <p><a href="?shop=${encodeURIComponent(p.sellers.slug)}">${esc(p.sellers.shop_name)}</a> · <span class="muted">${esc(p.sellers.emirate || '')}</span></p>
       <div>${stars(r.avg_rating, r.review_count)}</div>
-      <p class="price" style="font-size:22px;margin:10px 0">${aed(p.price)}</p>
+      <p class="price" style="font-size:22px;margin:10px 0">${aed(p.price)} <button class="btn ghost small" id="pmFav" onclick="toggleFav(${p.id});this.textContent=Fav.has(${p.id})?'♥ Saved · محفوظ':'♡ Save · احفظي'">${Fav.has(p.id) ? '♥ Saved · محفوظ' : '♡ Save · احفظي'}</button></p>
       ${!isV && ALL.some(x => x.kind === 'voucher' && x.seller_id === p.seller_id) ? `<p><a href="#" onclick="giftFrom('${p.seller_id}');return false">🌱 Grow with this shop — Advance Purchase Voucher · انمي مع المتجر</a></p>` : ''}
       ${isV ? `<div class="note">${+p.voucher_value > +p.price ? `<b>Pay ${aed(p.price)} now — after one year, get products worth ${aed(p.voucher_value)} from this shop.</b><br>` : ''}
         A Advance Purchase Voucher gives <b>${esc(p.sellers.shop_name)}</b> working capital today. It is redeemed for <b>products from this shop only</b> (never cash), starting <b>one year after purchase</b> and for the 12 months after that. Your code appears once payment is confirmed. It is a prepaid shop voucher, not an investment.<br>
         <span class="ar">${+p.voucher_value > +p.price ? `ادفعي ${p.price} درهم دلوقتي — وبعد سنة خدي منتجات بقيمة ${p.voucher_value} درهم من المتجر. ` : ''}قسيمة الشراء المسبق بتدّي المتجر رأس مال دلوقتي، وبتتصرف منتجات بس من نفس المتجر (مش فلوس)، بعد سنة من الشراء وخلال الـ12 شهر اللي بعدها.</span></div>` : `<p class="muted">${esc(catName(p.category))}</p>`}
       <p style="white-space:pre-line;margin:12px 0">${esc(p.description || '')}</p>
+      ${!isV && (p.story || p.hours_to_make) ? `<div class="story"><b>The story of this piece · قصة القطعة</b>
+        ${p.hours_to_make ? `<p style="margin:6px 0"><b>⏳ ${p.hours_to_make} hours of handwork</b> went into one piece, made by ${esc(p.sellers.shop_name)} in the UAE. · <span class="ar">${p.hours_to_make} ساعة شغل يدوي في القطعة الواحدة.</span></p>` : ''}
+        ${p.story ? `<p style="white-space:pre-line;margin:6px 0">${esc(p.story)}</p>` : ''}</div>` : ''}
       ${avail ? `<label>Quantity · الكمية</label><input type="number" id="qty" min="1" max="${isV ? 10 : p.stock}" value="1" style="max-width:110px">
       <br><button class="btn" onclick="addCart(${p.id})">Add to cart · أضيفي للسلة</button>` : (paused ? `<p class="note" style="background:#fff3cd">⏸ Shop on a break until ${fmtDate(p.sellers.paused_until)} · المتجر في إجازة</p>` : '<p><span class="tag cancelled">Sold out · نفدت الكمية</span></p>')}
       ${!isV && p.sellers.lead_time_days ? `<p class="muted">⏱ Ready in about ${p.sellers.lead_time_days} day(s) · بيجهز في ${p.sellers.lead_time_days} يوم</p>` : ''}
+      ${!isV ? `<p class="muted">🚚 Estimated delivery: <b>${arrivalRange(p.sellers.lead_time_days)}</b> if you order today · التوصيل المتوقع لو طلبتي النهارده</p>` : ''}
     </div></div>
     <h2>Reviews · التقييمات</h2><div id="pmRev"><p class="muted">Loading…</p></div>`;
   $('#pm').classList.add('open');
@@ -150,6 +157,20 @@ function addCart(id) {
   const max = p.kind === 'voucher' ? 10 : p.stock;
   const q = Math.max(1, Math.min(max, parseInt($('#qty').value) || 1));
   Cart.add(id, q); closePM(); toast('Added to cart · تمت الإضافة للسلة');
+}
+// Favourites: saved on this phone or computer only (no account needed)
+const Fav = {
+  ids() { try { return JSON.parse(localStorage.getItem('ward_favs') || '[]'); } catch { return []; } },
+  has(id) { return this.ids().includes(id); },
+  toggle(id) { const a = this.ids(); const i = a.indexOf(id); i < 0 ? a.unshift(id) : a.splice(i, 1);
+    try { localStorage.setItem('ward_favs', JSON.stringify(a.slice(0, 200))); } catch {} return i < 0; }
+};
+function toggleFav(id) { const added = Fav.toggle(id); toast(added ? 'Saved to favourites · اتحفظ في المفضّلة ♥' : 'Removed from favourites · اتشال من المفضّلة'); render(); }
+// Estimated delivery window: preparation days + 1 to 3 days delivery (an estimate, shown as a range)
+function arrivalRange(lead) {
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  const prep = Math.max(0, +lead || 0);
+  return `${d(prep + 1)} – ${d(prep + 3)}`;
 }
 init();
 </script>
