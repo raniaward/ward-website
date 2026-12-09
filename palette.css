@@ -1,0 +1,30 @@
+/* WARD palette, locked by Rania 9 Dec 2026: ivory #FBF8F0 · gold #C4A05A · burgundy #6E1E2B · forest #2F4A35 · black #141210 (text and tiny accents only) */
+:root{--ward-ivory:#FBF8F0;--ward-ivory2:#F4EEE1;--ward-gold:#C4A05A;--ward-burgundy:#6E1E2B;--ward-forest:#2F4A35;--ward-black:#141210;
+--gold:#C4A05A;--gold-d:#6E1E2B;--red:#6E1E2B;--rose:#6E1E2B;--wred:#6E1E2B;--olive:#2F4A35;--sage:#2F4A35;
+--beige:#FBF8F0;--sand:#F4EEE1;--mist:#FBF8F0;--cream:#FBF8F0;--ivory:#FBF8F0;--ivory2:#F4EEE1;--ink:#141210;--muted:#5C5348;--line:#E6DCC6}
+body{background:#FBF8F0!important;color:#141210!important}
+h1,h2{color:#6E1E2B!important}
+h3{color:#2F4A35!important}
+a{color:#6E1E2B}
+
+/* Less black: no big black bands. Buttons burgundy, bands ivory or burgundy, footer forest */
+.btn,.tools .apply{background:#6E1E2B!important;color:#FBF8F0!important;border-color:#6E1E2B!important}
+.btn:hover,.tools .apply:hover{background:#2F4A35!important;border-color:#2F4A35!important;color:#FBF8F0!important}
+.btn.ghost{background:transparent!important;color:#6E1E2B!important;border:1px solid #6E1E2B!important}
+.btn.ghost:hover{background:#6E1E2B!important;color:#FBF8F0!important}
+.chip.on{background:#6E1E2B!important;color:#FBF8F0!important;border-color:#6E1E2B!important}
+.cartlink{background:#C4A05A!important;color:#141210!important}
+.gold,.sponsor{background:#F4EEE1!important;color:#141210!important;border-top:1px solid #C4A05A!important;border-bottom:1px solid #C4A05A!important}
+.sponsor *{color:inherit}
+.plum{background:#6E1E2B!important;color:#FBF8F0!important}
+.plum h1,.plum h2,.plum h3,.plum p{color:#FBF8F0!important}
+.plum .btn{background:#C4A05A!important;color:#141210!important;border-color:#C4A05A!important}
+.ticker{background:#6E1E2B!important;color:#C4A05A!important}
+footer{background:#2F4A35!important;color:#FBF8F0!important;border-top:2px solid #C4A05A!important}
+footer a{color:#E9D6A6!important}
+
+/* Gold that shines */
+@keyframes wardShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.ticker b,.eyebrow,.gold-text,.shine{background:linear-gradient(105deg,#A8843F 0%,#C4A05A 30%,#F6E7B4 48%,#FFF6D8 50%,#F6E7B4 52%,#C4A05A 70%,#A8843F 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:wardShine 5s linear infinite}
+h1:after{background:linear-gradient(105deg,#A8843F,#C4A05A 35%,#F6E7B4 50%,#C4A05A 65%,#A8843F)!important;background-size:250% 100%!important;animation:wardShine 5s linear infinite}
+@media (prefers-reduced-motion:reduce){.ticker b,.eyebrow,.gold-text,.shine,h1:after{animation:none}}
