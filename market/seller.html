@@ -34,8 +34,8 @@ sb.auth.onAuthStateChange((ev, s) => { const uid = s && s.user ? s.user.id : nul
 /* ---------- AUTH ---------- */
 function authView(mode = 'login') {
   $('#app').innerHTML = `<h1>Seller Centre <span class="ar">· مركز البائعات</span></h1>
-  <p class="muted">Open your WARD shop for free. Starter plan: no monthly fee — WARD earns only a commission when you sell.<br>
-  <span class="ar">افتحي متجرك على وَرد مجاناً — بدون اشتراك شهري، وَرد بتاخد عمولة بس لما تبيعي.</span></p>
+  <p class="muted">Applying is free. Founding 100: AED 1,200 for your first year (Standard is AED 2,400 a year), then Standard from year 2; commission 8–15% only when you sell. You pay only after selection, verification and signing. Prices exclude VAT. <a href="/#founding">Apply</a><br>
+  <span class="ar">التقديم مجاني. المؤسِّسات المئة: 1,200 درهم للسنة الأولى (الاشتراك العادي 2,400 درهم سنوياً)، ثم الاشتراك العادي من السنة الثانية؛ وعمولة 8–15% عند البيع فقط. الدفع بعد الاختيار والتحقق والتوقيع فقط. الأسعار لا تشمل ضريبة القيمة المضافة. <a href="/#founding">قدّمي الآن</a></span></p>
   <div class="card" style="max-width:460px;margin-top:18px">
     <div class="tabs"><button class="${mode==='login'?'on':''}" onclick="authView('login')">Log in · دخول</button>
     <button class="${mode==='signup'?'on':''}" onclick="authView('signup')">Create account · حساب جديد</button></div>
