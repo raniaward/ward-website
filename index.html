@@ -563,6 +563,52 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <p style="margin-top:20px"><a href="#corporate" class="btn" onclick="topic(3)"><span class="en">Sponsor growth vouchers</span><span class="ar">موّل قسائم النمو</span></a></p>
 </div></section>
 
+<section id="gifting"><div class="box sage">
+<h2 class="en">Corporate gifting from women-owned businesses</h2><h2 class="ar">هدايا الشركات من مشاريع المرأة</h2>
+<p class="en">Ramadan and Eid hampers, National Day gifts, client and employee gifts, event giveaways. One request to WARD; we curate from licensed women-owned businesses across the UAE.</p>
+<p class="ar">صناديق رمضان والعيد، وهدايا اليوم الوطني، وهدايا العملاء والموظفين والفعاليات. طلب واحد إلى ورد، ونحن ننسّقه مع مشاريع مرخّصة تملكها نساء في أنحاء الإمارات.</p>
+<ol class="en" style="text-align:start;margin:14px auto;max-width:640px;line-height:1.7">
+<li><b>Tell us</b> the occasion, quantity, budget per gift and delivery date.</li>
+<li><b>We curate</b> a proposal from WARD members and confirm what they can produce before you commit.</li>
+<li><b>One order, one invoice</b>, delivered with the story of the women who made it.</li>
+</ol>
+<ol class="ar" style="text-align:start;margin:14px auto;max-width:640px;line-height:1.9">
+<li><b>أخبرونا</b> بالمناسبة والكمية والميزانية لكل هدية وموعد التسليم.</li>
+<li><b>ننسّق</b> عرضاً من عضوات ورد، ونؤكد ما يمكن إنتاجه قبل أي التزام منكم.</li>
+<li><b>طلب واحد وفاتورة واحدة</b>، تصلكم مع قصة النساء اللواتي صنعنها.</li>
+</ol>
+<p class="note en">Every order is matched to members' real capacity. Gifting opens with the WARD marketplace; requests for Ramadan and Eid 2027 are welcome now.</p>
+<p class="note ar">نطابق كل طلب مع الطاقة الفعلية لعضوات ورد. تنطلق خدمة الهدايا مع افتتاح سوق ورد، ونستقبل الآن طلبات رمضان والعيد 2027.</p>
+<form method="POST" name="gifting" action="https://api.web3forms.com/submit">
+<input type="hidden" name="access_key" value="f21e0196-4584-4e59-af8e-26524f373dee">
+<input type="hidden" name="form" value="gifting">
+<input type="hidden" name="subject" value="WARD website: corporate gifting quote">
+<input type="hidden" name="from_name" value="WARD website">
+<input type="hidden" name="redirect" value="https://wardworld.org/thanks.html">
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+<select name="occasion" required aria-label="Occasion / المناسبة">
+<option value="">Occasion / المناسبة</option>
+<option>Ramadan / رمضان</option>
+<option>Eid Al Fitr / عيد الفطر</option>
+<option>Eid Al Adha / عيد الأضحى</option>
+<option>Eid Al Etihad (National Day) / عيد الاتحاد</option>
+<option>Clients &amp; employees / العملاء والموظفون</option>
+<option>Event or conference / فعالية أو مؤتمر</option>
+<option>Other / أخرى</option>
+</select>
+<input name="company" placeholder="Company or entity / الشركة أو الجهة" required>
+<input name="contact" placeholder="Contact name / اسم المسؤول" required>
+<input name="email" type="email" placeholder="Email / البريد الإلكتروني" required>
+<input name="phone" type="tel" placeholder="Phone / الهاتف">
+<input name="quantity" placeholder="Approx. quantity / الكمية التقريبية">
+<input name="budget" placeholder="Budget per gift (AED) / الميزانية لكل هدية (درهم)">
+<input name="date" placeholder="Delivery date / موعد التسليم">
+<textarea name="request" rows="3" placeholder="What do you have in mind? / ما الذي تتصورونه؟"></textarea>
+<button type="submit" class="btn">Request a quote / اطلبوا عرض سعر</button>
+<p class="note"><a href="/privacy.html">Privacy · الخصوصية</a></p>
+</form>
+</div></section>
+
 <section id="corporate"><div class="box pink">
 <h2 class="en">Corporate &amp; B2B</h2><h2 class="ar">الشركات والمشتريات</h2>
 <p class="en">Corporate gifts, Ramadan and Eid hampers, event supplies and professional services from women-owned businesses, plus sponsorship and partnership programmes.</p>
@@ -791,6 +837,7 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <li><a href="#founding"><span class="en">Founding 100</span><span class="ar">المؤسِّسات المئة</span></a></li>
 <li><a href="/certification.html"><span class="en">Certification</span><span class="ar">الاعتماد</span></a></li>
 <li><a href="#warda"><span class="en">Warda AI</span><span class="ar">وردة</span></a></li>
+<li><a href="#gifting"><span class="en">Corporate gifting</span><span class="ar">هدايا الشركات</span></a></li>
 <li><a href="#partners-sponsors"><span class="en">Partners &amp; sponsors</span><span class="ar">الشركاء والرعاة</span></a></li>
 <li><a href="#investors"><span class="en">Investors</span><span class="ar">المستثمرون</span></a></li>
 </ul></div>
