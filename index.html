@@ -346,6 +346,7 @@ body{background:var(--ivory)}
 .plum .badge{border-color:var(--gold)!important;color:var(--gold)!important}
 header nav a:hover{color:var(--wred)!important}
 section h2:after{background:var(--wred)}
+.hsearch{display:flex;gap:8px;max-width:520px;margin:18px 0 6px}.hsearch input{flex:1;margin:0;min-width:0;border:1px solid var(--gold,#C4A05A);background:#fff;padding:12px 14px;font-size:15px}.hsearch .btn{margin:0!important;white-space:nowrap;flex:0 0 auto!important;width:auto!important;padding:12px 18px}.hsearch input{width:auto!important;flex:1 1 auto!important}body.arabic .hsearch{margin-right:0}
 </style>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
@@ -391,6 +392,10 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <div><h1 class="en">The<br>Founders’<br><i>Edit.</i></h1><h1 class="ar">مختارات<br><i>المؤسِّسات</i></h1>
 <p class="lead en">A curated marketplace of women-owned brands from the Gulf. Abayas, oud, jewellery and home-made pieces, each with the woman behind it.</p>
 <p class="lead ar">سوق منتقى لعلامات تملكها نساء من الخليج: عبايات وعود ومجوهرات ومنتجات منزلية، ولكل قطعة صاحبتها.</p></div>
+<form class="hsearch" action="/market/" method="get" role="search">
+<input name="q" type="search" placeholder="Search · ابحثي: عبايات، عود، حلويات…" aria-label="Search WARD · ابحثي في ورد">
+<button type="submit" class="btn" aria-label="Search">⌕ <span class="en">Search</span><span class="ar">بحث</span></button>
+</form>
 <div class="ctas"><a class="btn" href="/market/"><span class="en">Shop the edit</span><span class="ar">تسوّقي المختارات</span></a><a class="btn light" href="#founding"><span class="en">Apply as a founder</span><span class="ar">قدّمي كمؤسِّسة</span></a></div>
 </div>
 <div class="pics">
@@ -862,7 +867,7 @@ function loadTranslate(b){b.style.display='none';var s=document.createElement('s
 <elevenlabs-convai variant="compact" agent-id="agent_2001m840h2f0f1h8bjwt7n7b8ezr" avatar-image-url="https://wardworld.org/warda.svg" action-text="تحتاجين مساعدة؟ كلّمي وردة 🌷" start-call-text="كلّمي وردة" end-call-text="إنهاء" listening-text="وردة تسمعك..." speaking-text="وردة تتكلم"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <script>
-document.querySelectorAll('form input[placeholder],form textarea[placeholder]').forEach(function(f,i){if(f.type==='hidden')return;var id='f'+i;f.id=id;var l=document.createElement('label');l.htmlFor=id;l.textContent=f.placeholder.replace(/ \/ .*/,'')+(f.required?' *':'');var a=document.createElement('span');a.className='ar';a.textContent=' · '+(f.placeholder.split(' / ')[1]||'');l.appendChild(a);f.parentNode.insertBefore(l,f);});
+document.querySelectorAll('form input[placeholder],form textarea[placeholder]').forEach(function(f,i){if(f.type==='hidden'||f.closest('.hsearch'))return;var id='f'+i;f.id=id;var l=document.createElement('label');l.htmlFor=id;l.textContent=f.placeholder.replace(/ \/ .*/,'')+(f.required?' *':'');var a=document.createElement('span');a.className='ar';a.textContent=' · '+(f.placeholder.split(' / ')[1]||'');l.appendChild(a);f.parentNode.insertBefore(l,f);});
 </script>
 <script>document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector("header").classList.remove("open")));</script>
 <script>
