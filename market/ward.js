@@ -120,3 +120,24 @@ function linkLabels(root = document) {
 }
 try { new MutationObserver(() => linkLabels()).observe(document.documentElement, { childList: true, subtree: true }); } catch {}
 document.addEventListener('DOMContentLoaded', () => linkLabels());
+
+// Shrink a photo in the browser before upload (saves Supabase storage; free plan = 1 GB).
+// Max 1600 px on the long side, JPEG, aiming for ~250 KB. If anything fails, the original file is kept.
+async function shrinkImage(file, maxSide = 1600, target = 250 * 1024) {
+  try {
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= target) return file;
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    let blob = null;
+    for (const q of [0.82, 0.72, 0.62, 0.5]) {
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (blob && blob.size <= target) break;
+    }
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], (file.name.replace(/\.[^.]+$/, '') || 'photo') + '.jpg', { type: 'image/jpeg' });
+  } catch { return file; }
+}

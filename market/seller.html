@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=17">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=15"></script>
+<script src="ward.js?v=16"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
@@ -168,8 +168,9 @@ function editProd(id) {
     $('#vhint').textContent = v ? 'Advance Purchase Voucher (WARD Bible): the buyer pays now, you receive the money (minus WARD 10% fee) as working capital today, and after one year she spends more value at your shop — default +20% (pay 1,000 → spend 1,200). You can change the spend value. · قسيمة الشراء المسبق: العميلة تدفع دلوقتي، وإنتي تاخدي الفلوس (ناقص 10% رسوم وَرد) رأس مال النهارده، وبعد سنة تصرف قيمة أكبر في متجرك، الافتراضي 20% زيادة.' : ''; };
   $('#pf').oninput = (e) => { if ($('#kind').value === 'voucher' && e && e.target && e.target.name === 'price') { const vv = $('input[name=voucher_value]'); if (!vv.dataset.touched) vv.value = (Math.round(+e.target.value * 120) / 100) || ''; } if (e && e.target && e.target.name === 'voucher_value') e.target.dataset.touched = 1; keep(); kindUI(); }; keep(); kindUI(); drawImgs();
   $('#file').onchange = async e => {
-    for (const file of [...e.target.files].slice(0, 4 - EDIT_IMGS.length)) {
-      if (file.size > 5242880) { toast('Photo too large (max 5 MB)'); continue; }
+    for (const orig of [...e.target.files].slice(0, 4 - EDIT_IMGS.length)) {
+      if (orig.size > 20971520) { toast('Photo too large (max 20 MB)'); continue; }
+      const file = await shrinkImage(orig);
       const path = `${USER.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
       const { error } = await sb.storage.from('product-images').upload(path, file, { contentType: file.type });
       if (error) { toast(errMsg(error)); continue; }
@@ -305,8 +306,9 @@ function drawShopImgs() {
   $('#coverPrev').innerHTML = SHOPIMG.cover_url ? `<div style="width:140px;background-image:url('${esc(imgUrl(SHOPIMG.cover_url))}')"></div>` : '';
 }
 async function shopImg(key, inp) {
-  const file = inp.files[0]; if (!file) return;
-  if (file.size > 5242880) return toast('Photo too large (max 5 MB)');
+  const orig = inp.files[0]; if (!orig) return;
+  if (orig.size > 20971520) return toast('Photo too large (max 20 MB)');
+  const file = await shrinkImage(orig);
   const path = `${USER.id}/${key}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
   const { error } = await sb.storage.from('product-images').upload(path, file, { contentType: file.type });
   if (error) return toast(errMsg(error));
