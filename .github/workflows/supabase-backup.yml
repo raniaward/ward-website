@@ -1,0 +1,49 @@
+# Daily: keep the free Supabase database awake + encrypted backup.
+# Keep-alive works with no setup (it uses the public site key that is already in market/ward.js).
+# Backup runs only after Rania adds 2 repository secrets:
+#   SUPABASE_DB_URL     = Supabase > Project Settings > Database > Connection string (Session pooler, with the password)
+#   BACKUP_PASSPHRASE   = a long password only Rania keeps (needed to open a backup)
+# The repo is public, so the backup is always encrypted (AES-256) before upload, kept 30 days as a workflow artifact.
+name: Supabase keep-alive and backup
+on:
+  schedule:
+    - cron: '23 1 * * *'   # every day 03:23 Cairo
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Keep-alive (wake the database)
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            'https://ungagrjhdahwgrhsinwi.supabase.co/rest/v1/commission_rates?select=key&limit=1' \
+            -H 'apikey: sb_publishable_yP37gVP-FrT3o-xITXMOlg_ZLFHJRfL')
+          echo "Supabase answered HTTP $code"
+          test "$code" = "200"
+      - name: Encrypted backup (only when the secrets exist)
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASS" ]; then echo "Backup secrets not set yet: keep-alive only."; exit 0; fi
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          mkdir -p out
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage \
+            | gzip -9 | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+              --passphrase "$PASS" -o "out/ward-db-$(date -u +%Y%m%d).sql.gz.gpg"
+          ls -l out
+          test $(stat -c %s out/*.gpg) -gt 1000
+      - name: Save the encrypted backup (30 days)
+        if: ${{ hashFiles('out/*.gpg') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ward-db-backup
+          path: out/*.gpg
+          retention-days: 30
