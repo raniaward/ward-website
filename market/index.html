@@ -56,6 +56,7 @@ async function init() {
   ALL = data || [];
   if (SELLER) await shopHeader();
   render();
+  const it = +new URLSearchParams(location.search).get('item'); if (it && ALL.find(p => p.id === it)) openPM(it);
 }
 
 async function shopHeader() {
@@ -64,7 +65,7 @@ async function shopHeader() {
   const r = SR[s.id] || {};
   $('#shopHead').innerHTML = `<div class="cover" ${s.cover_url ? `style="background-image:url('${esc(imgUrl(s.cover_url))}')"` : ''}></div>
     <div class="shophead"><div class="logo" style="background-image:url('${esc(imgUrl(s.logo_url))}')"></div>
-    <div style="padding-top:34px"><h1 style="margin:0">${esc(s.shop_name)}</h1><span class="vfy" title="Licence checked by WARD · رخصة تحقّق منها ورد">✓ WARD Verified · موثّقة من ورد</span>
+    <div style="padding-top:34px"><h1 style="margin:0">${esc(s.shop_name)}</h1><span class="vfy" title="Licence checked by WARD · رخصة تحقّق منها ورد">✓ WARD Verified · موثّقة من ورد</span> <button class="btn small ghost" style="margin-inline-start:6px" onclick="toggleFollow(${esc(JSON.stringify(String(s.id)))})">${Follow.has(String(s.id)) ? '✓ Following · تتابعينه' : '+ Follow · تابعي'}</button>
     <div>${stars(r.avg_rating, r.review_count) || '<span class="muted">New shop · متجر جديد</span>'} · <span class="muted">${esc(s.emirate || '')}</span>
     ${s.instagram ? ` · <a href="https://instagram.com/${encodeURIComponent(s.instagram.replace('@',''))}" target="_blank">${esc(s.instagram)}</a>` : ''}</div></div></div>
     ${s.bio ? `<p style="margin:12px 0;white-space:pre-line">${esc(s.bio)}</p>` : ''}
@@ -125,7 +126,7 @@ function render() {
 $('#q').oninput = render;
 
 async function openPM(id) {
-  const p = ALL.find(x => x.id === id); if (!p) return;
+  const p = ALL.find(x => x.id === id); if (!p) return; window.CURP = id;
   const imgs = p.images.length ? p.images : [''], r = PR[p.id] || {}, isV = p.kind === 'voucher';
   const paused = isPaused(p.sellers);
   const avail = !paused && (isV || p.stock > 0);
@@ -151,6 +152,12 @@ async function openPM(id) {
       ${!isV && p.sellers.lead_time_days ? `<p class="muted">⏱ Ready in about ${p.sellers.lead_time_days} day(s) · يجهز خلال ${p.sellers.lead_time_days} يوم</p>` : ''}
       ${!isV ? `<p class="muted">🚚 Estimated delivery: <b>${arrivalRange(p.sellers.lead_time_days)}</b> if you order today · التوصيل المتوقع إذا طلبتِ اليوم</p>` : ''}
     </div></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.title + ' · WARD ' + location.origin + '/market/?item=' + p.id)}">Share on WhatsApp · مشاركة</a>
+      <button class="btn small ghost" onclick="navigator.clipboard.writeText('${location.origin}/market/?item=${p.id}').then(()=>toast('Link copied · تم نسخ الرابط'))">Copy link · نسخ الرابط</button>
+      ${isV ? '' : `<button class="btn small ghost" onclick="askShop(${esc(JSON.stringify(String(p.seller_id)))}, ${esc(JSON.stringify(String(p.sellers.shop_name)))}, ${esc(JSON.stringify('Custom request about: ' + p.title + ' · طلب خاص بخصوص: ' + p.title + '\n'))})">✍️ Ask for a custom version · اطلبي تصميماً خاصاً</button>`}
+      <button class="btn small ghost" onclick="toggleFollow(${esc(JSON.stringify(String(p.seller_id)))})">${Follow.has(String(p.seller_id)) ? '✓ Following · تتابعينه' : '+ Follow shop · تابعي المتجر'}</button>
+    </p>
     <h2>Reviews · التقييمات</h2><div id="pmRev"><p class="muted">Loading…</p></div>
     ${miniRow('More from this shop · المزيد من هذا المتجر', ALL.filter(x => x.seller_id === p.seller_id && x.id !== p.id && x.kind !== 'voucher').slice(0, 8))}
     ${miniRow('You may also like · قد يعجبك أيضاً', ALL.filter(x => x.category === p.category && x.seller_id !== p.seller_id && x.kind !== 'voucher').slice(0, 8))}`;
@@ -161,15 +168,18 @@ async function openPM(id) {
 }
 function giftFrom(sid) { const v = ALL.find(x => x.kind === 'voucher' && x.seller_id === sid); if (v) openPM(v.id); }
 function isPaused(s) { return s && s.paused_until && s.paused_until >= new Date().toISOString().slice(0, 10); }
-function askShop(id, name) {
+function askShop(id, name, pre) {
   $('#pmBody').innerHTML = `<h2 style="margin-top:0">Ask ${esc(name)} · اسألي المتجر</h2>
     <form id="ef"><div class="row"><div><label>Name · الاسم</label><input name="name" required maxlength="100"></div>
-    <div><label>Mobile / WhatsApp · الموبايل</label><input name="phone" required maxlength="30" placeholder="+971…"></div></div>
+    <div><label>Mobile / WhatsApp · رقم الجوال</label><input name="phone" required maxlength="30" placeholder="+971…"></div></div>
     <label>Email (optional)</label><input name="email" type="email" maxlength="120">
     <label>Your question · سؤالك</label><textarea name="message" rows="4" required maxlength="1500" placeholder="e.g. Can you make a custom order for 20 guests? · ممكن طلب خاص؟"></textarea>
     <p class="muted">The shop replies on WhatsApp or email. Your details go to this shop only. · تُرسل بياناتك إلى هذا المتجر فقط.</p>
     <button class="btn">Send · إرسال</button></form>`;
   $('#pm').classList.add('open');
+  if (pre) $('#ef [name=message]').value = pre;
+  sb.auth.getSession().then(({ data: { session } }) => { if (!session) return; const m = session.user.user_metadata || {}, f = $('#ef'); if (!f) return;
+    if (m.full_name && !f.name.value) f.name.value = m.full_name; if (m.phone && !f.phone.value) f.phone.value = m.phone; if (!f.email.value) f.email.value = session.user.email || ''; }).catch(() => {});
   $('#ef').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);
     const { error } = await sb.rpc('submit_enquiry', { p_seller: id, p_name: f.get('name'), p_phone: f.get('phone'), p_email: f.get('email') || null, p_message: f.get('message') });
     if (error) return toast(errMsg(error)); closePM(); toast('Sent! The shop will reply soon. · تم الإرسال 🌷'); };
@@ -198,6 +208,20 @@ const Fav = {
       if (all.length !== acc.length) await sb.auth.updateUser({ data: { favs: all } });
     } catch {} }
 };
+// Follow a shop: kept on this device and in the account
+const Follow = {
+  ids() { try { return JSON.parse(localStorage.getItem('ward_follow') || '[]'); } catch { return []; } },
+  has(id) { return this.ids().includes(id); },
+  async toggle(id) { const a = this.ids(); const i = a.indexOf(id); i < 0 ? a.unshift(id) : a.splice(i, 1);
+    try { localStorage.setItem('ward_follow', JSON.stringify(a.slice(0, 200))); } catch {}
+    try { const { data: { session } } = await sb.auth.getSession(); if (session) await sb.auth.updateUser({ data: { follows: a.slice(0, 200) } }); } catch {}
+    return i < 0; }
+};
+async function toggleFollow(id) {
+  const on = await Follow.toggle(id);
+  toast(on ? 'Following this shop · أنتِ تتابعين هذا المتجر' : 'Unfollowed · أُلغيت المتابعة');
+  if ($('#pm').classList.contains('open') && window.CURP) openPM(window.CURP); if (SELLER) shopHeader();
+}
 // Recently viewed: this device only
 const Seen = {
   ids() { try { return JSON.parse(localStorage.getItem('ward_seen') || '[]'); } catch { return []; } },

@@ -95,6 +95,9 @@ function accountView() {
     <a class="btn small ghost" href="/market/order.html?ref=${encodeURIComponent(o.ref)}">Track · تتبّع</a></div>`).join('')
     : `<p class="muted" style="margin:0">No orders yet. Orders you place while logged in appear here. · لا توجد طلبات بعد. الطلبات التي تتمّينها أثناء تسجيل الدخول تظهر هنا.</p>
        <p style="margin:10px 0 0"><a class="btn small" href="/market/">Start shopping · ابدئي التسوّق</a></p>`}</div>
+  <h2>Shops I follow <span class="ar">· متاجر أتابعها</span></h2>
+  <div class="card" id="follows"><p class="muted" style="margin:0">${(m.follows || []).length ? 'Loading… · جارٍ التحميل…' : 'Not following any shop yet. Tap "+ Follow" on a shop. · لا تتابعين أي متجر بعد.'}</p></div>
+  <p><a href="/market/?cat=fav">♥ My favourites · المفضّلة</a></p>
   <h2>My details <span class="ar">· بياناتي</span></h2>
   <form class="card" id="pf">
     <div class="row"><div><label>Full name · الاسم الكامل</label><input name="full_name" maxlength="80" value="${esc(m.full_name || '')}"></div>
@@ -110,6 +113,10 @@ function accountView() {
     const { data, error } = await sb.auth.updateUser({ data: { full_name: f.get('full_name'), phone: f.get('phone'), emirate: f.get('emirate'), address: f.get('address') } });
     if (error) return toast(errMsg(error));
     USER = data.user; toast('Saved · تم الحفظ'); };
+  try { localStorage.setItem('ward_follow', JSON.stringify(m.follows || [])); } catch {}
+  if ((m.follows || []).length) sb.from('sellers').select('id,shop_name,slug,emirate').in('id', m.follows).eq('status', 'approved').then(({ data }) => {
+    $('#follows').innerHTML = (data || []).length ? data.map(s => `<div class="split" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(s.shop_name)}</b> <span class="muted">${esc(s.emirate || '')}</span></span>
+      <a class="btn small ghost" href="/market/?shop=${encodeURIComponent(s.slug)}">Visit · زيارة</a></div>`).join('') : '<p class="muted" style="margin:0">—</p>'; });
 }
 boot();
 </script>
