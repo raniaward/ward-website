@@ -108,3 +108,4 @@ body{background:#FBF8F0}
 @media(max-width:640px){.top{gap:8px;padding:8px 10px}.top nav{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top nav::-webkit-scrollbar{display:none}.top nav a{white-space:nowrap;padding:6px 10px;font-size:12.5px}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.chips::-webkit-scrollbar{display:none}.chips>*{flex:0 0 auto;white-space:nowrap}}
 
 .paylogos{display:inline-flex;flex-wrap:wrap;gap:5px;vertical-align:middle}.paylogos svg{display:block}
+.vfy{display:inline-block;font-size:11px;font-weight:bold;color:#2F4A35;background:#eef3ec;border:1px solid #cfdccb;border-radius:10px;padding:1px 7px;white-space:nowrap}

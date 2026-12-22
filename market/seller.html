@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seller Centre · مركز البائعات — WARD</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=19">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=19"></script>
+<script src="ward.js?v=20"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
@@ -45,7 +45,7 @@ function authView(mode = 'login') {
       <label>Email · الإيميل</label><input name="email" type="email" required>
       <label>Password · كلمة السر</label><input name="password" type="password" required minlength="8">
       <button class="btn">${mode==='signup' ? 'Create account · إنشاء حساب' : 'Log in · دخول'}</button>
-      ${mode==='login' ? `<p style="margin-top:12px"><a href="#" onclick="resetPw();return false">Forgot password? · نسيتي كلمة السر؟</a></p>` : ''}
+      ${mode==='login' ? `<p style="margin-top:12px"><a href="#" onclick="resetPw();return false">Forgot password? · نسيتِ كلمة المرور؟</a></p>` : ''}
     </form></div>`;
   $('#af').onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target);
@@ -55,13 +55,13 @@ function authView(mode = 'login') {
       if (error) return toast(errMsg(error));
       $('#app').innerHTML = `<div class="card" style="max-width:520px"><h2 style="margin-top:0">Check your email 📩</h2>
         <p>We sent a confirmation link to <b>${esc(f.get('email'))}</b>. Open it to activate your account, then come back here.</p>
-        <p class="ar">بعتنالك لينك تأكيد على الإيميل. افتحيه وبعدين ارجعي هنا.</p></div>`;
+        <p class="ar">أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتحيه ثم عودي إلى هنا.</p></div>`;
     } else {
       const { error } = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') });
       if (error) {
         const m = errMsg(error);
-        toast(/confirm/i.test(m) ? 'Please confirm your email first — check your inbox. · أكّدي الإيميل الأول.' :
-              /invalid/i.test(m) ? 'Wrong email or password. Use "Forgot password" to reset it. · الإيميل أو كلمة السر غلط، استخدمي "نسيتي كلمة السر".' : m);
+        toast(/confirm/i.test(m) ? 'Please confirm your email first — check your inbox. · يرجى تأكيد بريدك الإلكتروني أولاً.' :
+              /invalid/i.test(m) ? 'Wrong email or password. Use "Forgot password" to reset it. · البريد أو كلمة المرور غير صحيحة. استخدمي "نسيتِ كلمة المرور".' : m);
       }
     }
   };
@@ -69,7 +69,7 @@ function authView(mode = 'login') {
 async function resetPw() {
   const em = $('input[name=email]').value; if (!em) return toast('Type your email first · اكتبي الإيميل الأول');
   const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/market/seller.html#reset' });
-  toast(error ? errMsg(error) : 'Reset link sent · بعتنالك لينك');
+  toast(error ? errMsg(error) : 'Reset link sent · أرسلنا لكِ رابطاً');
 }
 if (location.hash.includes('type=recovery') || location.hash === '#reset') {
   sb.auth.onAuthStateChange(async ev => { if (ev === 'PASSWORD_RECOVERY') {
@@ -79,7 +79,7 @@ if (location.hash.includes('type=recovery') || location.hash === '#reset') {
 function adminNote() {
   $('#app').innerHTML = `<div class="card" style="max-width:560px"><h2 style="margin-top:0">You are logged in as WARD admin</h2>
     <p>This is the admin account (${esc(USER.email)}), not a shop. To open a seller's account, log out first and log in with the seller's email.</p>
-    <p class="ar">إنتي داخلة بحساب الأدمن. عشان تدخلي على حساب بائعة: اعملي خروج الأول وبعدين ادخلي بإيميل البائعة.</p>
+    <p class="ar">أنتِ مسجّلة بحساب الإدارة. للدخول إلى حساب بائعة: سجّلي الخروج أولاً ثم ادخلي ببريد البائعة.</p>
     <p style="margin-top:12px"><a class="btn" href="/market/admin.html">Go to admin · لوحة الأدمن</a>
     <button class="btn ghost" onclick="logout()">Log out · خروج</button></p></div>`;
 }
@@ -116,10 +116,10 @@ function applyView() {
 
 /* ---------- DASHBOARD ---------- */
 function dash() {
-  const st = { pending: 'Your shop is under review. You can add products now — they go live once WARD approves your shop. · متجرك تحت المراجعة، تقدري تضيفي منتجاتك دلوقتي.',
+  const st = { pending: 'Your shop is under review. You can add products now — they go live once WARD approves your shop. · متجرك قيد المراجعة، ويمكنك إضافة منتجاتك الآن.',
                suspended: 'Your shop is paused. Please contact WARD. · متجرك موقوف مؤقتاً، كلمينا.', approved: '' }[SELLER.status];
   $('#app').innerHTML = `<h1>${esc(SELLER.shop_name)}</h1>
-  <p class="muted">${tag(SELLER.status)} · Plan: ${esc(SELLER.plan)} · ${esc(USER.email)} · <a href="/market/?shop=${encodeURIComponent(SELLER.slug)}" target="_blank">view my shop</a> · <a href="#" onclick="logout();return false"><b>Log out · خروج</b></a></p>
+  <p class="muted">${tag(SELLER.status)} · Plan: ${esc(({starter:'Standard',growth:'Founding 100',premium:'Premium'})[SELLER.plan] || SELLER.plan)} · ${esc(USER.email)} · <a href="/market/?shop=${encodeURIComponent(SELLER.slug)}" target="_blank">view my shop</a> · <a href="#" onclick="logout();return false"><b>Log out · خروج</b></a></p>
   ${st ? `<div class="note">${st}</div>` : ''}
   <div class="tabs">${[['products','Products · المنتجات'],['orders','Orders · الطلبات'],['enquiries','Messages · الاستفسارات'],['cases','Complaints · الشكاوى'],['earnings','Earnings · أرباحي'],['vouchers','Advance Purchase Vouchers · قسائم الشراء المسبق'],['reviews','Reviews · التقييمات'],['shop','Shop page · صفحة المتجر']]
     .map(([k, l]) => `<button class="${TAB===k?'on':''}" onclick="TAB='${k}';dash()">${l}</button>`).join('')}</div>
@@ -134,7 +134,7 @@ async function productsPane() {
   <div class="grid" style="margin-top:16px">${PRODS.map(p => `<div class="prod" onclick="editProd(${p.id})">
     <div class="ph" style="background-image:url('${esc(imgUrl(p.images[0]))}')"></div>
     <div class="in">${p.kind==='voucher'?'<span class="vbadge">🎁 voucher</span>':''}<b>${esc(p.title)}</b><span class="price">${aed(p.price)}</span> · <span class="muted">stock ${p.stock}</span><br>${tag(p.status)}</div></div>`).join('')
-    || '<p class="muted">No products yet. · لسه مفيش منتجات.</p>'}</div>`;
+    || '<p class="muted">No products yet. · لا توجد منتجات بعد.</p>'}</div>`;
 }
 
 let EDIT_IMGS = [];
@@ -153,9 +153,9 @@ function editProd(id) {
     <div id="vvBox"><label>Buyer can spend (AED) — optional bonus · قيمة الصرف</label><input name="voucher_value" type="number" step="0.01" min="1" value="${p.voucher_value || ''}" placeholder="e.g. pay 1000 → spend 1200"></div>
     <div class="note" id="keep"></div>
     <label>Description · الوصف</label><textarea name="description" rows="4" maxlength="2000">${esc(p.description)}</textarea>
-    <div id="storyBox"><label>The story of this piece (optional) · قصة القطعة</label><textarea name="story" rows="3" maxlength="1500" placeholder="How you make it, what inspired it, who it is for. Your own words. · إزاي بتعمليها، وإيه اللي ألهمك، ولمين. بكلامك إنتي.">${esc(p.story || '')}</textarea>
-    <label>Hours of work for one piece (optional) · كام ساعة شغل في القطعة</label><input name="hours_to_make" type="number" min="0" max="2000" step="1" value="${p.hours_to_make ?? ''}" style="max-width:140px">
-    <p class="muted" style="margin:-4px 0 10px">Only write the real number. Buyers love to see the effort behind a handmade piece. · اكتبي الرقم الحقيقي بس.</p></div>
+    <div id="storyBox"><label>The story of this piece (optional) · قصة القطعة</label><textarea name="story" rows="3" maxlength="1500" placeholder="How you make it, what inspired it, who it is for. Your own words. · كيف تصنعينها، وما الذي ألهمك، ولمن هي. بكلماتك أنتِ.">${esc(p.story || '')}</textarea>
+    <label>Hours of work for one piece (optional) · عدد ساعات العمل في القطعة</label><input name="hours_to_make" type="number" min="0" max="2000" step="1" value="${p.hours_to_make ?? ''}" style="max-width:140px">
+    <p class="muted" style="margin:-4px 0 10px">Only write the real number. Buyers love to see the effort behind a handmade piece. · اكتبي الرقم الحقيقي فقط.</p></div>
     <label>Photos (up to 4, max 5 MB each) · صور المنتج</label>
     <div class="imgs" id="imgs"></div><input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple>
     <button class="btn" id="saveBtn">Save · حفظ</button>
@@ -163,9 +163,9 @@ function editProd(id) {
   </form>`;
   const keep = () => { const f = new FormData($('#pf')); const pr = parseFloat(f.get('price')) || 0;
     const k = f.get('kind') === 'voucher' ? { comm: pr * 0.10, keep: pr * 0.90 } : sellerKeeps(pr, f.get('category'), SELLER.plan);
-    $('#keep').innerHTML = pr ? `On a sale of ${aed(pr)}: WARD commission ${aed(k.comm)} → <b>you receive about ${aed(k.keep)}</b> (card payments also pass the card provider's fee at cost).<br><span class="ar">لو اتباع بـ ${pr} درهم: عمولة وَرد ${k.comm.toFixed(2)} ← هيوصلك تقريباً ${k.keep.toFixed(2)} درهم.</span>` : 'Enter a price to see what you receive. · اكتبي السعر عشان تشوفي هيوصلك كام.'; };
+    $('#keep').innerHTML = pr ? `On a sale of ${aed(pr)}: WARD commission ${aed(k.comm)} → <b>you receive about ${aed(k.keep)}</b> (card payments also pass the card provider's fee at cost).<br><span class="ar">لو اتباع بـ ${pr} درهم: عمولة وَرد ${k.comm.toFixed(2)} ← تحصلين تقريباً على ${k.keep.toFixed(2)} درهم.</span>` : 'Enter a price to see what you receive. · اكتبي السعر لتعرفي صافي ما تحصلين عليه.'; };
   const kindUI = () => { const v = $('#kind').value === 'voucher'; $('#stockBox').style.display = v ? 'none' : ''; $('#vvBox').style.display = v ? '' : 'none'; $('#storyBox').style.display = v ? 'none' : '';
-    $('#vhint').textContent = v ? 'Advance Purchase Voucher (WARD Bible): the buyer pays now, you receive the money (minus WARD 10% fee) as working capital today, and after one year she spends more value at your shop — default +20% (pay 1,000 → spend 1,200). You can change the spend value. · قسيمة الشراء المسبق: العميلة تدفع دلوقتي، وإنتي تاخدي الفلوس (ناقص 10% رسوم وَرد) رأس مال النهارده، وبعد سنة تصرف قيمة أكبر في متجرك، الافتراضي 20% زيادة.' : ''; };
+    $('#vhint').textContent = v ? 'Advance Purchase Voucher (WARD Bible): the buyer pays now, you receive the money (minus WARD 10% fee) as working capital today, and after one year she spends more value at your shop — default +20% (pay 1,000 → spend 1,200). You can change the spend value. · قسيمة الشراء المسبق: تدفع العميلة اليوم، وتحصلين على المبلغ (بعد خصم 10% رسوم ورد) رأس مالٍ الآن، وبعد سنة تستخدم قيمة أكبر في متجرك، والزيادة الافتراضية 20%.' : ''; };
   $('#pf').oninput = (e) => { if ($('#kind').value === 'voucher' && e && e.target && e.target.name === 'price') { const vv = $('input[name=voucher_value]'); if (!vv.dataset.touched) vv.value = (Math.round(+e.target.value * 120) / 100) || ''; } if (e && e.target && e.target.name === 'voucher_value') e.target.dataset.touched = 1; keep(); kindUI(); }; keep(); kindUI(); drawImgs();
   $('#file').onchange = async e => {
     for (const orig of [...e.target.files].slice(0, 4 - EDIT_IMGS.length)) {
@@ -208,12 +208,12 @@ async function ordersPane() {
     <div class="split muted"><span>Buyer · العميلة</span><span>${esc(o.buyer_name)} · <a href="https://wa.me/${esc(o.buyer_phone.replace(/\D/g,''))}" target="_blank">${esc(o.buyer_phone)}</a></span></div>
     <div class="muted">${esc(o.address)}, ${esc(o.emirate || '')}${o.notes ? ' — “' + esc(o.notes) + '”' : ''}</div>
     <div class="split" style="margin-top:6px"><span>Payment</span><span>${esc(o.payment_method.toUpperCase())} · ${tag(o.payment_status)}</span></div>
-    <div class="split"><span>You receive · صافي ليكي</span><b class="price">${aed(o.seller_net)}</b></div>
+    <div class="split"><span>You receive · صافي لكِ</span><b class="price">${aed(o.seller_net)}</b></div>
     <div style="margin-top:8px">${(next[o.status] || []).map(([s, l]) => `<button class="btn small ${s==='cancelled'?'ghost':''}" onclick="setStatus(${o.id},'${s}')">${l}</button>`).join(' ')}
     ${o.status==='shipped' ? '<span class="muted">WARD marks it delivered once the buyer receives it. · وَرد بتأكد التسليم.</span>' : ''}
     ${o.status==='delivered' ? `<a class="btn small ghost" target="_blank" href="https://wa.me/${esc(o.buyer_phone.replace(/\D/g,''))}?text=${encodeURIComponent('Thank you for your order from ' + SELLER.shop_name + ' 🌷 Please rate it here / قيّمي طلبك هنا: https://wardworld.org/market/order.html?ref=' + o.ref)}">Ask for a review on WhatsApp · اطلبي تقييم</a>` : ''}
     ${o.voucher_applied > 0 ? `<p class="muted">Voucher ${esc(o.voucher_code)} used: − ${aed(o.voucher_applied)}</p>` : ''}</div></div>`).join('')
-    || '<p class="muted">No orders yet. · لسه مفيش طلبات.</p>';
+    || '<p class="muted">No orders yet. · لا توجد طلبات بعد.</p>';
 }
 async function setStatus(id, s) {
   if (s === 'cancelled' && !confirm('Cancel this order? · تلغي الطلب؟')) return;
@@ -224,9 +224,9 @@ async function setStatus(id, s) {
 let STMT = [];
 function statement(o) {
   STMT = o.filter(x => !['new','accepted','shipped'].includes(x.status));
-  if (!STMT.length) return '<p class="muted">No completed orders yet. · لسه مفيش طلبات مكتملة.</p>';
+  if (!STMT.length) return '<p class="muted">No completed orders yet. · لا توجد طلبات مكتملة بعد.</p>';
   const groups = {};
-  STMT.forEach(x => { const k = x.payout_status === 'paid' ? 'Paid ' + fmtDate(x.payout_paid_at) + (x.payout_reference ? ' · ref ' + x.payout_reference : '') : x.status === 'delivered' ? 'Due ' + fmtDate(x.payout_date) : 'Not payable (' + x.status + ')'; (groups[k] = groups[k] || []).push(x); });
+  STMT.forEach(x => { const k = x.payout_status === 'paid' ? 'Paid ' + fmtDate(x.payout_paid_at) + (x.payout_reference ? ' · ref ' + x.payout_reference : '') : x.status === 'delivered' && x.payment_method === 'cod' ? 'Cash on delivery: you hold the cash, transfer WARD\'s fee · الدفع عند الاستلام: النقد لديكِ، حوّلي رسوم ورد' : x.status === 'delivered' ? 'Due ' + fmtDate(x.payout_date) : 'Not payable (' + x.status + ')'; (groups[k] = groups[k] || []).push(x); });
   return Object.entries(groups).map(([k, rows]) => `<div class="card"><b>${esc(k)}</b>
     <div style="overflow-x:auto"><table style="margin-top:8px"><tr><th>Order</th><th>Sales</th><th>Voucher used</th><th>WARD fee</th><th>Card fee</th><th>You receive</th></tr>
     ${rows.map(x => `<tr><td>${esc(x.ref)}<br><span class="muted">${fmtDate(x.delivered_at || x.created_at)}</span></td><td>${aed(x.items_total)}</td><td>${+x.voucher_applied ? '− ' + aed(x.voucher_applied) : '—'}</td>
@@ -245,7 +245,7 @@ async function enquiriesPane() {
     <p style="margin:6px 0;white-space:pre-line">${esc(x.message)}</p>
     <a class="btn small" target="_blank" href="https://wa.me/${esc(x.phone.replace(/\D/g,''))}?text=${encodeURIComponent('Hello ' + x.name + ', thank you for your message to ' + SELLER.shop_name + ' on WARD 🌷')}" onclick="enqSt(${x.id},'replied')">Reply on WhatsApp · ردّي</a>
     ${x.email ? `<a class="btn small ghost" href="mailto:${esc(x.email)}">Email</a>` : ''}
-    ${x.status !== 'closed' ? `<button class="btn small ghost" onclick="enqSt(${x.id},'closed')">Close · قفل</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet. · لسه مفيش استفسارات.</p>';
+    ${x.status !== 'closed' ? `<button class="btn small ghost" onclick="enqSt(${x.id},'closed')">Close · قفل</button>` : ''}</div>`).join('') || '<p class="muted">No messages yet. · لا توجد استفسارات بعد.</p>';
 }
 async function enqSt(id, s) { await sb.from('enquiries').update({ status: s }).eq('id', id); setTimeout(enquiriesPane, 300); }
 async function casesPane() {
@@ -261,7 +261,7 @@ async function sponsoredBlock() {
     <p class="muted">Support funded by a WARD sponsor programme. It is separate from your sales. · دعم من برنامج رعاة، منفصل عن مبيعاتك.</p></div>`;
 }
 async function earningsPane() {
-  const { data } = await sb.from('orders').select('ref,status,seller_net,commission,vat,gateway_items,items_total,voucher_applied,delivered_at,payout_date,payout_status,payout_paid_at,payout_reference,created_at').eq('seller_id', USER.id).order('created_at', { ascending: false });
+  const { data } = await sb.from('orders').select('ref,status,payment_method,seller_net,commission,vat,gateway_items,items_total,voucher_applied,delivered_at,payout_date,payout_status,payout_paid_at,payout_reference,created_at').eq('seller_id', USER.id).order('created_at', { ascending: false });
   const o = data || [];
   const sum = f => o.filter(f).reduce((a, x) => a + +x.seller_net, 0);
   const paid = sum(x => x.payout_status === 'paid'), upcoming = sum(x => x.status === 'delivered' && x.payout_status === 'unpaid'),
@@ -277,7 +277,7 @@ async function earningsPane() {
     <h2>Next payouts · مواعيد التحويل</h2>
     ${Object.keys(byDate).sort().map(d => `<div class="split card" style="margin-bottom:8px"><span>${fmtDate(d)}</span><b>${aed(byDate[d])}</b></div>`).join('') || '<p class="muted">Nothing scheduled yet.</p>'}
     <div class="note">Payouts run every 14 days for orders delivered at least 7 days earlier (see <a href="/terms.html" target="_blank">Conditions of Use</a>).<br>
-    <span class="ar">التحويل كل 14 يوم للطلبات اللي اتسلمت من 7 أيام أو أكتر.</span></div>`;
+    <span class="ar">يتم التحويل كل 14 يوماً للطلبات المُسلَّمة منذ 7 أيام أو أكثر.</span></div>`;
   sponsoredBlock().then(h => { if (h && TAB === 'earnings') $('#pane').insertAdjacentHTML('beforeend', h); });
 }
 
@@ -288,8 +288,8 @@ function shopPane() {
     <div class="row"><div><label>Shop logo · لوجو المتجر</label><div class="imgs" id="logoPrev"></div><input type="file" accept="image/jpeg,image/png,image/webp" onchange="shopImg('logo_url',this)"></div>
     <div><label>Cover photo · صورة الغلاف</label><div class="imgs" id="coverPrev"></div><input type="file" accept="image/jpeg,image/png,image/webp" onchange="shopImg('cover_url',this)"></div></div>
     <div class="card" style="background:var(--cream)"><b>Availability · مواعيد الشغل</b>
-      <div class="row"><div><label>Pause my shop until · إيقاف المتجر لحد</label><input type="date" name="paused_until" value="${SELLER.paused_until || ''}"><span class="muted">Leave empty to stay open. Buyers see your shop but can't order until then. · سيبيه فاضي لو شغالة.</span></div>
-      <div><label>Days to prepare an order · أيام التجهيز</label><input type="number" name="lead_time_days" min="0" max="60" value="${SELLER.lead_time_days || 0}"><span class="muted">Shown to buyers, e.g. "ready in 3 days". · بيظهر للعميلة.</span></div></div>
+      <div class="row"><div><label>Pause my shop until · إيقاف المتجر حتى</label><input type="date" name="paused_until" value="${SELLER.paused_until || ''}"><span class="muted">Leave empty to stay open. Buyers see your shop but can't order until then. · سيبيه فاضي لو شغالة.</span></div>
+      <div><label>Days to prepare an order · أيام التجهيز</label><input type="number" name="lead_time_days" min="0" max="60" value="${SELLER.lead_time_days || 0}"><span class="muted">Shown to buyers, e.g. "ready in 3 days". · يظهر للعميلة.</span></div></div>
       <label>Message while paused (optional) · رسالة وقت الإيقاف</label><input name="pause_message" maxlength="200" value="${esc(SELLER.pause_message || '')}" placeholder="e.g. Back after Eid · راجعين بعد العيد"></div>
     ${shopForm(SELLER)}<button class="btn">Save · حفظ</button>
     <a class="btn ghost" href="/market/?shop=${encodeURIComponent(SELLER.slug)}" target="_blank">See my shop page · شوفي صفحة متجرك</a></form>`;
@@ -321,9 +321,9 @@ async function vouchersPane() {
   const sold = v.reduce((a, x) => a + +x.value, 0), open = v.filter(x => x.status === 'active').reduce((a, x) => a + +x.balance, 0);
   $('#pane').innerHTML = `<div class="note">Advance Purchase Vouchers belong to your shop only. Add one from Products → "+ Add product" → Type: Advance Purchase Voucher.
     You are paid for a voucher when it is sold; when a buyer spends it later, that part of the order is not charged again.<br>
-    <span class="ar">القسائم خاصة بمتجرك بس. ضيفيها من المنتجات واختاري النوع "قسيمة شراء مسبق". بتاخدي فلوسها وقت البيع، ولما تتصرف بعدين الجزء ده مش بيتحسب تاني.</span></div>
+    <span class="ar">القسائم خاصة بمتجرك فقط. أضيفيها من المنتجات واختاري النوع "قسيمة شراء مسبق". تحصلين على قيمتها وقت البيع، وعند استخدامها لاحقاً لا يُحتسب هذا الجزء مرة أخرى.</span></div>
     <div class="kpis"><div class="kpi">Vouchers sold · قسائم اتباعت<b>${v.length}</b></div><div class="kpi">Total value · القيمة<b>${aed(sold)}</b></div>
-    <div class="kpi">Not yet spent · لسه متصرفتش<b>${aed(open)}</b></div></div>
+    <div class="kpi">Not yet spent · لم تُستخدم بعد<b>${aed(open)}</b></div></div>
     <div style="overflow-x:auto;margin-top:14px"><table><tr><th>Code</th><th>Value</th><th>Balance</th><th>Status</th><th>Expires</th></tr>
     ${v.map(x => `<tr><td>${x.status === 'pending' ? '—' : esc(x.code)}</td><td>${aed(x.value)}</td><td>${aed(x.balance)}</td><td>${tag(x.status)}</td><td>${fmtDate(x.expires_at)}</td></tr>`).join('')}</table></div>
     ${v.length ? '' : '<p class="muted">No vouchers sold yet.</p>'}`;
@@ -336,7 +336,7 @@ async function reviewsPane() {
   $('#pane').innerHTML = `<div class="kpis"><div class="kpi">Shop rating · تقييم المتجر<b>${r ? r.avg_rating + ' ★' : '—'}</b></div>
     <div class="kpi">Reviews · عدد التقييمات<b>${r ? r.review_count : 0}</b></div></div>
     <div class="note">Only buyers with a delivered order can review — every review is a verified purchase. After delivery, use "Ask for a review on WhatsApp" in Orders.<br>
-    <span class="ar">التقييم بيكون من عميلات استلموا طلبهم فعلاً. بعد التسليم ابعتي لينك التقييم من صفحة الطلبات.</span></div>
+    <span class="ar">التقييمات من عميلات استلمن طلباتهن فعلاً. بعد التسليم أرسلي رابط التقييم من صفحة الطلبات.</span></div>
     <div class="card">${reviewList(data)}</div>`;
 }
 boot();

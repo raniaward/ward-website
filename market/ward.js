@@ -30,7 +30,7 @@ const catOptions = sel => RATES.map(r => `<option value="${r.key}" ${r.key === s
 
 // Estimate what a seller keeps on one sale of `price` (single item, before card fee)
 function sellerKeeps(price, cat, plan) {
-  const off = plan === 'premium' ? 2 : plan === 'growth' ? 1 : 0;
+  const off = 0; // 6 Dec 2026: no commission discounts for any plan
   let comm = price * Math.max(rateOf(cat) - off, 0) / 100;
   const min = price < 50 ? 3 : price <= 100 ? 5 : 0;
   if (comm < min) comm = min;
@@ -47,7 +47,7 @@ function imgUrl(path) {
 const Cart = {
   get() { try { return JSON.parse(localStorage.getItem('ward_cart') || '[]'); } catch { return []; } },
   set(c) { try { localStorage.setItem('ward_cart', JSON.stringify(c)); } catch {} Cart.badge(); },
-  add(id, qty) { const c = Cart.get(); const f = c.find(i => i.id === id); f ? f.qty += qty : c.push({ id, qty }); Cart.set(c); },
+  add(id, qty, opt) { opt = (opt || '').trim().slice(0, 60); const c = Cart.get(); const f = c.find(i => i.id === id && (i.opt || '') === opt); f ? f.qty += qty : c.push(opt ? { id, qty, opt } : { id, qty }); Cart.set(c); },
   count() { return Cart.get().reduce((a, i) => a + i.qty, 0); },
   badge() { const b = $('#cartCount'); if (b) b.textContent = Cart.count(); }
 };
@@ -80,7 +80,7 @@ function header(active) {
       <button class="btn small ghost" onclick="logout()">Log out · خروج</button>`;
   });
   const f = document.createElement('footer'); f.className = 'mk';
-  f.innerHTML = `<div style="margin-bottom:8px"><span class="paylogos" aria-label="Visa, Mastercard, Apple Pay, Tabby, Tamara, Cash on delivery"><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="18" font-family="Arial" font-weight="900" font-style="italic" font-size="14" fill="#1A1F71" text-anchor="middle">VISA</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><circle cx="25" cy="13" r="8" fill="#EB001B"/><circle cx="35" cy="13" r="8" fill="#F79E1B" fill-opacity=".9"/></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#000"/><text x="30" y="17.5" font-family="-apple-system,Helvetica,Arial" font-weight="600" font-size="12" fill="#fff" text-anchor="middle">&#63743;Pay</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#3EEDBF"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="13" fill="#000" text-anchor="middle">tabby</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="12" fill="#E8A07E" text-anchor="middle">tamara</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#6E1E2B" stroke="#C4A05A"/><text x="30" y="17" font-family="Arial" font-weight="700" font-size="10" fill="#fff" text-anchor="middle">CASH</text></svg></span></div>© 2026 WARD LLC · Sharjah Media City (Shams) · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/returns.html">Returns · الإرجاع</a> · <a href="/conduct.html">Seller code</a> · <a href="/market/data-request.html">Your data · بياناتك</a>`;
+  f.innerHTML = `<div style="margin-bottom:8px"><span class="paylogos" aria-label="Visa, Mastercard, Apple Pay, Tabby, Tamara, Cash on delivery"><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="18" font-family="Arial" font-weight="900" font-style="italic" font-size="14" fill="#1A1F71" text-anchor="middle">VISA</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><circle cx="25" cy="13" r="8" fill="#EB001B"/><circle cx="35" cy="13" r="8" fill="#F79E1B" fill-opacity=".9"/></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#000"/><text x="30" y="17.5" font-family="-apple-system,Helvetica,Arial" font-weight="600" font-size="12" fill="#fff" text-anchor="middle">&#63743;Pay</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#3EEDBF"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="13" fill="#000" text-anchor="middle">tabby</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="12" fill="#E8A07E" text-anchor="middle">tamara</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#6E1E2B" stroke="#C4A05A"/><text x="30" y="17" font-family="Arial" font-weight="700" font-size="10" fill="#fff" text-anchor="middle">CASH</text></svg></span></div>© 2026 WARD LLC · Sharjah Media City (Shams) · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/#faq">Help &amp; FAQ · المساعدة</a> · <a href="/returns.html">Returns · الإرجاع</a> · <a href="/conduct.html">Seller code</a> · <a href="/market/data-request.html">Your data · بياناتك</a>`;
   document.body.appendChild(f);
   Cart.badge();
 }

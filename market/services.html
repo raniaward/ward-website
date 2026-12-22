@@ -5,9 +5,9 @@
 <title>Services directory · دليل الخدمات — WARD</title>
 <meta name="description" content="Find services offered by women-owned businesses in the UAE and send them a question.">
 <link rel="canonical" href="https://wardworld.org/market/services.html">
-<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=19">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=19"></script>
+<script src="ward.js?v=20"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap">
@@ -47,7 +47,7 @@ function draw() {
         <ul style="margin:8px 0 8px 18px">${ps.map(p => `<li>${esc(p.title)} — <b>${aed(p.price)}</b></li>`).join('')}</ul>
         <a class="btn small" href="/market/?shop=${encodeURIComponent(s.slug)}">View &amp; book · احجزي</a>
         <button class="btn small ghost" onclick="askShop(${esc(JSON.stringify(String(s.id ?? '')))}, ${esc(JSON.stringify(String(s.shop_name ?? '')))})">💬 Ask a question · اسألي</button></div></div>`; }).join('')
-    || '<p class="empty">No services match. · مفيش نتايج.</p>';
+    || '<p class="empty">No services match. · لا توجد نتائج.</p>';
 }
 $('#q').oninput = draw;
 function askShop(id, name) {
@@ -56,7 +56,7 @@ function askShop(id, name) {
     <div><label>Mobile / WhatsApp · الموبايل</label><input name="phone" required maxlength="30" placeholder="+971…"></div></div>
     <label>Email (optional)</label><input name="email" type="email" maxlength="120">
     <label>Your question · سؤالك</label><textarea name="message" rows="4" required maxlength="1500" placeholder="Date, place, number of people… · التاريخ والمكان والعدد"></textarea>
-    <p class="muted">Your details go to this business only. · بياناتك بتروح للمشروع ده بس.</p>
+    <p class="muted">Your details go to this business only. · تُرسل بياناتك إلى هذا المشروع فقط.</p>
     <button class="btn">Send · إرسال</button></form>`;
   $('#pm').classList.add('open');
   $('#ef').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target);

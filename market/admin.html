@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WARD Admin</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=19">
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=19"></script>
+<script src="ward.js?v=20"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
@@ -48,9 +48,9 @@ async function sellers() {
   ${(data || []).map(s => `<tr><td><b>${esc(s.shop_name)}</b><br><a href="/market/?shop=${encodeURIComponent(s.slug)}" target="_blank">view</a> ${s.instagram ? '· ' + esc(s.instagram) : ''}<br><span class="muted">${esc(s.bio || '').slice(0, 120)}</span></td>
     <td>${esc(s.profiles?.full_name)}<br>${esc(s.profiles?.email)}<br><a href="https://wa.me/${esc((s.whatsapp || '').replace(/\D/g,''))}" target="_blank">${esc(s.whatsapp)}</a></td>
     <td>${esc(catName(s.category))}<br>${esc(s.emirate)}</td><td>${esc(s.entity)}<br>${esc(s.licence_no)}</td>
-    <td><select onchange="upd('${s.id}',{plan:this.value})" style="margin:0">${['starter','growth','premium'].map(p => `<option ${p===s.plan?'selected':''}>${p}</option>`).join('')}</select></td>
+    <td><select onchange="upd('${s.id}',{plan:this.value})" style="margin:0">${[['starter','Standard · AED 2,400/yr'],['growth','Founding 100 · AED 1,200 yr 1'],['premium','Premium · AED 3,400/yr']].map(([v, l]) => `<option value="${v}" ${v===s.plan?'selected':''}>${l}</option>`).join('')}</select></td>
     <td>${tag(s.status)}<br><span class="muted">${fmtDate(s.created_at)}</span></td>
-    <td>${s.status !== 'approved' ? `<button class="btn small" onclick="upd('${s.id}',{status:'approved'})">Approve</button>` : ''}
+    <td>${s.status !== 'approved' ? `<button class="btn small" onclick="if(confirm('Approve only after the trade licence is checked. Approved shops show the WARD Verified badge. Approve?'))upd('${s.id}',{status:'approved'})">Approve</button>` : ''}
         ${s.status !== 'suspended' ? `<button class="btn small ghost" onclick="upd('${s.id}',{status:'suspended'})">Suspend</button>` : ''}</td></tr>`).join('')}
   </table></div>${(data || []).length ? '' : '<p class="muted">No sellers yet.</p>'}`;
 }
@@ -72,16 +72,23 @@ async function st(id, s) { const { error } = await sb.rpc('set_order_status', { 
 async function pay(id, s) { const { error } = await sb.from('orders').update({ payment_status: s }).eq('id', id); toast(error ? errMsg(error) : 'Payment updated'); }
 
 async function payouts() {
-  const { data } = await sb.from('orders').select('id,ref,seller_id,seller_net,payout_date,payout_status,sellers(shop_name,whatsapp)').eq('status', 'delivered').eq('payout_status', 'unpaid').order('payout_date');
-  const g = {};
-  (data || []).forEach(o => { const k = o.payout_date + '|' + o.seller_id; (g[k] = g[k] || { date: o.payout_date, shop: o.sellers?.shop_name, wa: o.sellers?.whatsapp, ids: [], refs: [], sum: 0 }); g[k].ids.push(o.id); g[k].refs.push(o.ref); g[k].sum += +o.seller_net; });
+  const { data } = await sb.from('orders').select('id,ref,seller_id,seller_net,total_paid,payment_method,payout_date,payout_status,sellers(shop_name,whatsapp)').eq('status', 'delivered').eq('payout_status', 'unpaid').order('payout_date');
+  const g = {}, cod = {};
+  (data || []).filter(o => o.payment_method === 'cod').forEach(o => { const k = o.seller_id; (cod[k] = cod[k] || { shop: o.sellers?.shop_name, wa: o.sellers?.whatsapp, ids: [], refs: [], sum: 0 }); cod[k].ids.push(o.id); cod[k].refs.push(o.ref); cod[k].sum += (+o.total_paid || 0) - (+o.seller_net || 0); });
+  (data || []).filter(o => o.payment_method !== 'cod').forEach(o => { const k = o.payout_date + '|' + o.seller_id; (g[k] = g[k] || { date: o.payout_date, shop: o.sellers?.shop_name, wa: o.sellers?.whatsapp, ids: [], refs: [], sum: 0 }); g[k].ids.push(o.id); g[k].refs.push(o.ref); g[k].sum += +o.seller_net; });
   const today = new Date().toISOString().slice(0, 10);
   $('#pane').innerHTML = `<div class="note">Rule: every 14 days, pay sellers for orders delivered at least 7 days earlier. Mark a batch paid after the bank transfer is done.</div>
   <div style="overflow-x:auto"><table><tr><th>Payout date</th><th>Shop</th><th>Orders</th><th>Amount</th><th></th></tr>
   ${Object.values(g).map(x => `<tr><td>${fmtDate(x.date)} ${x.date <= today ? '<span class="tag new">due</span>' : ''}</td><td>${esc(x.shop)}<br><span class="muted">${esc(x.wa)}</span></td>
     <td>${x.refs.map(esc).join(', ')}</td><td><b>${aed(x.sum)}</b></td>
     <td><button class="btn small" onclick='markPaid(${JSON.stringify(x.ids)})'>Mark paid</button></td></tr>`).join('')}</table></div>
-  ${Object.keys(g).length ? '' : '<p class="muted">No payouts waiting.</p>'}`;
+  ${Object.keys(g).length ? '' : '<p class="muted">No payouts waiting.</p>'}
+  <h2>Cash on delivery: seller collected the cash, WARD collects its commission</h2>
+  <div class="note">Never transfer money to a seller for these orders: she already has the cash. Ask her to transfer WARD's share, then mark it received. · لا تحوّلي للبائعة أي مبلغ عن طلبات الدفع عند الاستلام؛ هي استلمت النقد، وتحوّل حصة ورد.</div>
+  <div style="overflow-x:auto"><table><tr><th>Shop</th><th>Orders</th><th>WARD share to collect</th><th></th></tr>
+  ${Object.values(cod).map(x => `<tr><td>${esc(x.shop)}<br><span class="muted">${esc(x.wa)}</span></td><td>${x.refs.map(esc).join(', ')}</td><td><b>${aed(x.sum)}</b></td>
+    <td><button class="btn small" onclick='markPaid(${JSON.stringify(x.ids)})'>Mark received</button></td></tr>`).join('')}</table></div>
+  ${Object.keys(cod).length ? '' : '<p class="muted">Nothing to collect.</p>'}`;
 }
 async function markPaid(ids) { const ref = prompt('Bank transfer reference (optional) · رقم التحويل'); if (ref === null) return; const { error } = await sb.from('orders').update({ payout_status: 'paid', payout_paid_at: new Date().toISOString(), payout_reference: ref || null }).in('id', ids); toast(error ? errMsg(error) : 'Marked paid'); payouts(); }
 
@@ -155,7 +162,7 @@ async function founding() {
 }
 async function fUpd(id, row) { const { error } = await sb.from('founding_applications').update(row).eq('id', id); toast(error ? errMsg(error) : 'Saved · اتحفظ'); founding(); }
 
-const CTYPES = { not_received: 'Not received · ما وصلش', damaged: 'Damaged · تالف', wrong_item: 'Wrong item · منتج غلط', late: 'Late · متأخر', refund: 'Refund · استرجاع', voucher: 'Voucher · قسيمة', seller_conduct: 'Seller conduct · سلوك البائعة', other: 'Other · أخرى' };
+const CTYPES = { not_received: 'Not received · لم يصل', damaged: 'Damaged · تالف', wrong_item: 'Wrong item · منتج غلط', late: 'Late · متأخر', refund: 'Refund · استرجاع', voucher: 'Voucher · قسيمة', seller_conduct: 'Seller conduct · سلوك البائعة', other: 'Other · أخرى' };
 async function cases() {
   const { data, error } = await sb.from('cases').select('*,orders(ref),sellers(shop_name)').order('created_at', { ascending: false });
   if (error) return $('#pane').innerHTML = esc(error.message);
@@ -244,7 +251,7 @@ async function mfaSetup() {
   if (error) return toast(errMsg(error));
   $('#pane').innerHTML = `<div class="card" style="max-width:520px"><h2 style="margin-top:0">Turn on two-step login · الدخول بخطوتين</h2>
     <p>1. Install Google Authenticator or Microsoft Authenticator on your phone.<br>2. In the app, tap + and scan this code.<br>3. Type the 6-digit code the app shows.</p>
-    <p class="ar">نزّلي Google Authenticator، دوسي + وامسحي الكود، واكتبي الـ6 أرقام.</p>
+    <p class="ar">حمّلي تطبيق Google Authenticator، اضغطي + وامسحي الرمز، ثم اكتبي الأرقام الستة.</p>
     <img src="${data.totp.qr_code}" alt="QR code for the authenticator app" style="width:200px;height:200px;background:#fff">
     <p class="muted">Can't scan? Enter this key: <code>${esc(data.totp.secret)}</code></p>
     <form id="ve"><input name="code" inputmode="numeric" maxlength="6" required aria-label="6-digit code"><button class="btn">Verify &amp; turn on · تفعيل</button></form></div>`;

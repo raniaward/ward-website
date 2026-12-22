@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cart · السلة — WARD</title>
-<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=19">
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=19"></script>
+<script src="ward.js?v=20"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" style="max-width:860px">
@@ -24,10 +24,10 @@
       </div>
       <div id="addrBox"><label>Delivery address · عنوان التوصيل</label><textarea name="address" rows="2" required maxlength="300"></textarea></div>
       <label>Notes for the seller (optional) · ملاحظات</label><textarea name="notes" rows="2" maxlength="150"></textarea>
-      <div class="giftbox"><label style="font-weight:normal"><input type="checkbox" name="gift" id="giftChk" style="width:auto;margin:0 6px"> 🎁 This is a gift · ده هدية</label>
+      <div class="giftbox"><label style="font-weight:normal"><input type="checkbox" name="gift" id="giftChk" style="width:auto;margin:0 6px"> 🎁 This is a gift · هذا الطلب هدية</label>
         <div id="giftMsgBox" style="display:none"><label>Gift message (printed or written on a card) · رسالة الهدية</label>
-        <textarea name="gift_msg" rows="2" maxlength="140" placeholder="e.g. Happy birthday Mama, with love · كل سنة وإنتي طيبة يا ماما"></textarea>
-        <p class="muted" style="margin:0">The seller adds your message to the parcel and leaves the price out. · البائعة بتحط رسالتك مع الطلب ومن غير سعر.</p></div></div>
+        <textarea name="gift_msg" rows="2" maxlength="140" placeholder="e.g. Happy birthday Mama, with love · كل عام وأنتِ بخير يا أمي"></textarea>
+        <p class="muted" style="margin:0">The seller adds your message to the parcel and leaves the price out. · تضع البائعة رسالتك مع الطلب دون ذكر السعر.</p></div></div>
       <label>Payment · الدفع</label>
       <div style="margin:6px 0 12px;line-height:2">
         <label style="font-weight:normal"><input type="radio" name="pay" value="cod" checked style="width:auto;margin:0 6px"> Cash on delivery · الدفع عند الاستلام <span class="muted" id="codFee"></span></label>
@@ -39,7 +39,7 @@
       <p class="muted" id="vmsg" style="margin:-6px 0 10px"></p>
       <div class="card" style="background:var(--cream)" id="sum"></div>
       <label style="font-weight:normal;font-size:13.5px"><input type="checkbox" required style="width:auto;margin:0 6px"> I agree to the <a href="/terms.html" target="_blank">WARD Conditions of Use</a>, <a href="/privacy.html" target="_blank">Privacy Notice</a> and <a href="/returns.html" target="_blank">Returns Policy</a>. · أوافق على الشروط وسياسة الخصوصية.</label>
-      <br><button class="btn" id="placeBtn">Place order · أكّدي الطلب</button>
+      <br><button class="btn" id="placeBtn">Place order · تأكيد الطلب</button>
     </form>
   </div>
   <div id="done" style="display:none" class="card"></div>
@@ -90,7 +90,7 @@ async function init() {
   } catch {}
   document.querySelectorAll('input[name=pay]').forEach(x => x.addEventListener('change', summary));
   const cart = Cart.get();
-  if (!cart.length) { $('#items').innerHTML = `<div class="empty"><p>Your cart is empty · السلة فاضية</p><p style="margin-top:12px"><a class="btn" href="/market/">Go shopping · تسوّقي</a></p></div>`; return; }
+  if (!cart.length) { $('#items').innerHTML = `<div class="empty"><p>Your cart is empty · السلة فارغة</p><p style="margin-top:12px"><a class="btn" href="/market/">Go shopping · تسوّقي</a></p></div>`; return; }
   const { data } = await sb.from('products').select('id,title,price,stock,images,kind,seller_id,sellers(shop_name)').in('id', cart.map(i => i.id));
   PRODS = data || [];
   // gift vouchers offered by the shops in this cart ("support this shop")
@@ -107,26 +107,33 @@ async function init() {
 
 function draw() {
   const cart = Cart.get();
-  if (!cart.length) { $('#items').innerHTML = `<div class="empty">Your cart is empty · السلة فاضية — <a href="/market/">shop</a></div>`; $('#checkout').style.display = 'none'; return; }
+  if (!cart.length) { $('#items').innerHTML = `<div class="empty">Your cart is empty · السلة فارغة — <a href="/market/">shop</a></div>`; $('#checkout').style.display = 'none'; return; }
   const shops = {};
-  cart.forEach(i => { const p = PRODS.find(x => x.id === i.id); if (p) (shops[p.seller_id] = shops[p.seller_id] || { id: p.seller_id, name: p.sellers.shop_name, rows: [] }).rows.push({ p, qty: i.qty }); });
+  cart.forEach((i, k) => { const p = PRODS.find(x => x.id === i.id); if (p) (shops[p.seller_id] = shops[p.seller_id] || { id: p.seller_id, name: p.sellers.shop_name, rows: [] }).rows.push({ p, qty: i.qty, opt: i.opt || '', k }); });
   const support = s => { const vs = PRODS.filter(p => p.kind === 'voucher' && p.seller_id === s.id);
     if (!vs.length) return '';
     return `<div class="note" style="margin-top:12px">🌱 <b>Grow with ${esc(s.name)}</b> — pay now and give this shop working capital today; after one year, get more in products from this shop (or gift it).<br>
-      <span class="ar">انمي مع ${esc(s.name)} — ادفعي دلوقتي والمتجر ياخد رأس مال النهارده، وبعد سنة خدي منتجات بقيمة أكبر من هنا.</span>
+      <span class="ar">انمي مع ${esc(s.name)} — ادفعي اليوم ليحصل المتجر على رأس مال الآن، وبعد سنة احصلي على منتجات بقيمة أكبر منه.</span>
       <div style="margin-top:8px">${vs.map(v => `<button class="btn small" onclick="addV(${v.id})">+ Pay ${aed(v.price)}${+v.voucher_value > +v.price ? ' → ' + aed(v.voucher_value) + ' in products after 1 year' : ''}</button>`).join(' ')}</div></div>`; };
   $('#items').innerHTML = Object.values(shops).map(s => `<div class="card"><b>${esc(s.name)}</b>
     ${s.rows.map(r => `<div class="split" style="align-items:center;border-top:1px solid #eee;margin-top:8px;padding-top:8px">
-      <span>${esc(r.p.title)}<br><span class="muted">${aed(r.p.price)}</span></span>
-      <span>${r.p.kind === 'voucher' ? '<span class="vbadge">🎁 voucher</span> ' : ''}<input type="number" min="1" max="${r.p.kind === 'voucher' ? 10 : r.p.stock}" value="${r.qty}" style="width:70px;margin:0" onchange="setQty(${r.p.id},this.value)">
-      <button class="btn small ghost" onclick="setQty(${r.p.id},0)">Remove</button></span></div>`).join('')}${support(s)}</div>`).join('');
+      <span>${esc(r.p.title)}${r.opt ? `<br><span class="muted">Size / colour · المقاس / اللون: <b>${esc(r.opt)}</b></span>` : ''}<br><span class="muted">${aed(r.p.price)}</span></span>
+      <span>${r.p.kind === 'voucher' ? '<span class="vbadge">🎁 voucher</span> ' : ''}<input type="number" min="1" max="${r.p.kind === 'voucher' ? 10 : r.p.stock}" value="${r.qty}" style="width:70px;margin:0" onchange="setQty(${r.k},this.value)">
+      <button class="btn small ghost" onclick="setQty(${r.k},0)">Remove · حذف</button></span></div>`).join('')}${support(s)}</div>`).join('');
   $('#checkout').style.display = 'block';
   summary();
 }
 function addV(id) { Cart.add(id, 1); toast('Advance Purchase Voucher added 🌱 · اتضافت قسيمة الشراء المسبق'); draw(); }
-function setQty(id, q) {
-  const p = PRODS.find(x => x.id === id); q = Math.min(parseInt(q) || 0, p ? (p.kind === 'voucher' ? 10 : p.stock) : 0);
-  Cart.set(Cart.get().map(i => i.id === id ? { ...i, qty: q } : i).filter(i => i.qty > 0)); draw();
+function setQty(k, q) {
+  const c = Cart.get(), it = c[k]; if (!it) return draw();
+  const p = PRODS.find(x => x.id === it.id); q = Math.min(parseInt(q) || 0, p ? (p.kind === 'voucher' ? 10 : p.stock) : 0);
+  Cart.set(c.map((i, j) => j === k ? { ...i, qty: q } : i).filter(i => i.qty > 0)); draw();
+}
+// one line per product for place_order; chosen sizes/colours go into the order notes
+function orderItems() { const m = {}; Cart.get().forEach(i => { m[i.id] = (m[i.id] || 0) + i.qty; }); return Object.keys(m).map(id => ({ product_id: +id, qty: m[id] })); }
+function optionNotes() {
+  const o = Cart.get().filter(i => i.opt).map(i => { const p = PRODS.find(x => x.id === i.id); return `${p ? p.title : '#' + i.id}: ${i.opt} ×${i.qty}`; });
+  return o.length ? 'Size/colour · المقاس/اللون: ' + o.join('; ') : '';
 }
 let VOUCHER = null;
 async function applyVoucher() {
@@ -136,9 +143,9 @@ async function applyVoucher() {
   if (!data || data.status !== 'active' || data.balance <= 0 || data.expires_at < new Date().toISOString().slice(0,10)) {
     $('#vmsg').textContent = 'This code is not valid or already used. · الكود غير صالح.'; return summary(); }
   if (data.redeem_from > new Date().toISOString().slice(0,10)) {
-    $('#vmsg').textContent = `This Advance Purchase Voucher can be used from ${fmtDate(data.redeem_from)}. · القسيمة تتصرف من ${fmtDate(data.redeem_from)}.`; return summary(); }
+    $('#vmsg').textContent = `This Advance Purchase Voucher can be used from ${fmtDate(data.redeem_from)}. · تُستخدم القسيمة ابتداءً من ${fmtDate(data.redeem_from)}.`; return summary(); }
   if (!PRODS.some(p => p.seller_id === data.seller_id && Cart.get().some(i => i.id === p.id))) {
-    $('#vmsg').textContent = `This voucher is for ${data.shop} only — add items from that shop. · القسيمة دي لمتجر ${data.shop} بس.`; return summary(); }
+    $('#vmsg').textContent = `This voucher is for ${data.shop} only — add items from that shop. · هذه القسيمة خاصة بمتجر ${data.shop} فقط.`; return summary(); }
   VOUCHER = data; $('#vmsg').textContent = `✓ ${data.shop} voucher — balance ${aed(data.balance)}`; summary();
 }
 function summary() {
@@ -157,13 +164,13 @@ function summary() {
     <div class="split"><span>Delivery · التوصيل</span><b>${aed(del)}</b></div>
     ${payNow === 'cod' ? `<div class="split"><span>Cash-on-delivery fee · رسوم الدفع عند الاستلام</span><b>${aed(cod)}</b></div>` : ''}
     <div class="split" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:17px"><span>Total · الإجمالي</span><b class="price">${aed(items + del + cod)}</b></div>
-    <p class="muted" style="margin-top:6px">${needAddr ? 'Each shop sends its own delivery. · كل متجر بيوصّل طلبه.' : 'Advance Purchase Vouchers only — no delivery needed. · قسائم بس، مفيش توصيل.'}</p>`;
+    <p class="muted" style="margin-top:6px">${needAddr ? 'Each shop sends its own delivery. · كل متجر بيوصّل طلبه.' : 'Advance Purchase Vouchers only — no delivery needed. · قسائم فقط، لا يوجد توصيل.'}</p>`;
 }
 
 $('#giftChk').onchange = e => { $('#giftMsgBox').style.display = e.target.checked ? '' : 'none'; };
 function buildNotes(f) {
-  const notes = (f.get('notes') || '').trim();
-  if (!f.get('gift')) return notes || null;
+  const notes = [optionNotes(), (f.get('notes') || '').trim()].filter(Boolean).join(' · ');
+  if (!f.get('gift')) return notes ? notes.slice(0, 300) : null;
   const msg = (f.get('gift_msg') || '').trim();
   const gift = '🎁 GIFT · هدية (no price in the parcel)' + (msg ? ' · Message: "' + msg + '"' : '');
   return (gift + (notes ? ' · ' + notes : '')).slice(0, 300);
@@ -173,11 +180,11 @@ $('#cf').onsubmit = async e => {
   const f = new FormData(e.target), b = $('#placeBtn');
   b.disabled = true; b.textContent = 'Placing…';
   const { data, error } = await sb.rpc('place_order', {
-    p_items: Cart.get().map(i => ({ product_id: i.id, qty: i.qty })),
+    p_items: orderItems(),
     p_name: f.get('name'), p_phone: f.get('phone'), p_email: f.get('email') || null,
     p_address: f.get('address'), p_emirate: f.get('emirate'), p_payment: f.get('pay'), p_notes: buildNotes(f), p_voucher: VOUCHER ? VOUCHER.code : null
   });
-  if (error) { toast(errMsg(error)); b.disabled = false; b.textContent = 'Place order · أكّدي الطلب'; return; }
+  if (error) { toast(errMsg(error)); b.disabled = false; b.textContent = 'Place order · تأكيد الطلب'; return; }
   try { localStorage.setItem('ward_phone', f.get('phone')); } catch {}
   await rememberOrders(data, f);
   // notify WARD by email (free Web3Forms); never blocks the buyer
@@ -192,17 +199,17 @@ $('#cf').onsubmit = async e => {
       const { data: pay, error: payErr } = await sb.functions.invoke('paymob-create', { body: { ref: data[0].ref, phone: f.get('phone') } });
       if (!payErr && pay && pay.checkout_url) { location.href = pay.checkout_url; return; }
     } catch {}
-    toast('Online payment could not open. Your order is saved; WARD will contact you. · ماقدرناش نفتح الدفع، طلبك محفوظ وهنكلمك.');
+    toast('Online payment could not open. Your order is saved; WARD will contact you. · تعذّر فتح صفحة الدفع. طلبك محفوظ وسنتواصل معك.');
   }
   const waText = o => encodeURIComponent(`Hello ${o.shop} 🌷 I just placed order ${o.ref} on WARD (AED ${o.total}). Name: ${f.get('name')}. مرحبا، عملت طلب ${o.ref} على ورد.`);
   Cart.set([]);
   $('#items').style.display = 'none'; $('#checkout').style.display = 'none';
   $('#done').style.display = 'block';
-  $('#done').innerHTML = `<h2 style="margin-top:0">Thank you! · شكراً ليكي 🌷</h2>
+  $('#done').innerHTML = `<h2 style="margin-top:0">Thank you! · شكراً لكِ 🌷</h2>
     <p>Your order is placed. Each shop will contact you on WhatsApp to confirm delivery.</p>
-    <p class="ar">طلبك وصل. كل متجر هيكلمك على واتساب لتأكيد التوصيل.</p>
+    <p class="ar">وصلنا طلبك. سيتواصل معك كل متجر عبر واتساب لتأكيد التوصيل.</p>
     ${data.map(o => `<div class="card" style="background:var(--cream)"><div class="split"><span>Order <b>${esc(o.ref)}</b> · ${esc(o.shop || '')}</span><b>${aed(o.total)}</b></div>
-      <a class="btn small" target="_blank" href="https://wa.me/${esc((o.whatsapp || '').replace(/\D/g,''))}?text=${waText(o)}">Send order to the shop on WhatsApp · ابعتي الطلب للمتجر</a>
+      <a class="btn small" target="_blank" href="https://wa.me/${esc((o.whatsapp || '').replace(/\D/g,''))}?text=${waText(o)}">Send order to the shop on WhatsApp · أرسلي الطلب إلى المتجر</a>
       <a class="btn small ghost" href="/market/order.html?ref=${encodeURIComponent(o.ref)}">Track · تابعي</a></div>`).join('')}
     <p class="muted">Advance Purchase Vouchers: your codes appear on the order page once payment is confirmed. · أكواد القسائم بتظهر في صفحة الطلب بعد تأكيد الدفع.</p>
     <p class="muted" style="margin-top:8px">${f.get('pay') === 'cod' ? 'Pay cash on delivery. ' : ''}Keep your order number. · احتفظي برقم الطلب. · <a href="/returns.html" target="_blank">Returns policy · سياسة الإرجاع</a></p>
