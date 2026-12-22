@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cart · السلة — WARD</title>
-<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=18">
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=19">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=17"></script>
+<script src="ward.js?v=18"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" style="max-width:860px">
@@ -31,7 +31,7 @@
       <label>Payment · الدفع</label>
       <div style="margin:6px 0 12px;line-height:2">
         <label style="font-weight:normal"><input type="radio" name="pay" value="cod" checked style="width:auto;margin:0 6px"> Cash on delivery · الدفع عند الاستلام <span class="muted" id="codFee"></span></label>
-        <label style="font-weight:normal;opacity:.55" id="cardOpt"><input type="radio" name="pay" value="card" disabled style="width:auto;margin:0 6px"> <span id="cardTxt">Card, Apple Pay and pay in instalments — coming soon · البطاقة وApple Pay والدفع بالتقسيط — قريباً</span></label>
+        <label style="font-weight:normal;opacity:.55" id="cardOpt"><input type="radio" name="pay" value="card" disabled style="width:auto;margin:0 6px"> <span id="cardTxt">Card, Apple Pay or instalments · بطاقة أو Apple Pay أو تقسيط</span> <span class="paylogos" aria-label="Visa, Mastercard, Apple Pay, Tabby, Tamara, Cash on delivery"><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="18" font-family="Arial" font-weight="900" font-style="italic" font-size="14" fill="#1A1F71" text-anchor="middle">VISA</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><circle cx="25" cy="13" r="8" fill="#EB001B"/><circle cx="35" cy="13" r="8" fill="#F79E1B" fill-opacity=".9"/></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#000"/><text x="30" y="17.5" font-family="-apple-system,Helvetica,Arial" font-weight="600" font-size="12" fill="#fff" text-anchor="middle">&#63743;Pay</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#3EEDBF"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="13" fill="#000" text-anchor="middle">tabby</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#fff" stroke="#ddd"/><text x="30" y="17.5" font-family="Arial" font-weight="700" font-size="12" fill="#E8A07E" text-anchor="middle">tamara</text></svg><svg viewBox="0 0 60 26" width="46" height="20"><rect width="60" height="26" rx="4" fill="#2F4A35"/><text x="30" y="17" font-family="Arial" font-weight="700" font-size="10" fill="#fff" text-anchor="middle">CASH</text></svg></span></label>
       </div>
       <label>Have a voucher code? (optional) · عندك كود قسيمة؟</label>
       <div style="display:flex;gap:8px;align-items:center"><input id="vcode" placeholder="WV-XXXXXXXX" style="max-width:220px;text-transform:uppercase">
@@ -85,7 +85,7 @@ async function init() {
     const { data: op, error: opErr } = await sb.from('ward_settings').select('online_payments_enabled').single();
     if (!opErr && op && op.online_payments_enabled) {
       $('#cardOpt').style.opacity = 1; $('#cardOpt input').disabled = false;
-      $('#cardTxt').textContent = 'Pay online: card, Apple Pay, Tabby or Tamara · الدفع أونلاين: كارت أو Apple Pay أو تابي أو تمارا';
+      $('#cardTxt').textContent = 'Pay online: card, Apple Pay, Tabby or Tamara · الدفع الإلكتروني: بطاقة أو Apple Pay أو تابي أو تمارا';
     }
   } catch {}
   document.querySelectorAll('input[name=pay]').forEach(x => x.addEventListener('change', summary));
