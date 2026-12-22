@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://wardworld.org/market/"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="ward.js?v=20"></script>
-<link rel="stylesheet" href="/palette.css?v=1"></head>
+<link rel="stylesheet" href="/palette.css?v=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6E1E2B"><link rel="apple-touch-icon" href="/icon-192.png"></head>
 <body>
 <main class="wrap">
   <div id="shopHead">
@@ -33,6 +33,7 @@ let ALL = [], SHOPS = [], CAT = '', PR = {}, SR = {}, SELLER = new URLSearchPara
 
 async function init() {
   await loadRates();
+  Fav.sync();
   $('#emi').innerHTML += EMIRATES.map(e => `<option>${e}</option>`).join('');
   $('#sort').onchange = render; $('#emi').onchange = render;
   $('#chips').innerHTML = `<button class="chip on" data-c="">All · الكل</button>
@@ -76,6 +77,11 @@ async function shopHeader() {
   $('#shopReviews').innerHTML = `<h2>Reviews · التقييمات</h2><div class="card">${reviewList(rv)}</div>`;
 }
 
+function renderSeen() {
+  let el = $('#seenRow'); if (!el) { el = document.createElement('div'); el.id = 'seenRow'; $('#grid').after(el); }
+  const items = SELLER || CAT ? [] : Seen.ids().map(id => ALL.find(p => p.id === id)).filter(Boolean).slice(0, 8);
+  el.innerHTML = miniRow('Recently viewed · شاهدتِها مؤخراً', items);
+}
 function renderShops() {
   if (SELLER || CAT === 'voucher' || CAT === 'fav') { $('#shops').innerHTML = ''; return; }
   const ids = new Set(ALL.filter(p => p.kind !== 'voucher' && (!CAT || p.category === CAT)).map(p => p.seller_id));
@@ -88,7 +94,7 @@ function renderShops() {
     <h2>Products · المنتجات</h2>`;
 }
 function render() {
-  renderShops();
+  renderShops(); renderSeen();
   const t = $('#q').value.trim().toLowerCase();
   const norm = w => w.replace(/^و(?=..)/, '').replace(/^ال(?=..)/, '').replace(/[أإآ]/g, 'ا').replace(/ة$/, 'ه');
   const stem = w => { w = norm(w); return w.slice(0, Math.max(3, Math.min(4, w.length))); };
@@ -145,8 +151,11 @@ async function openPM(id) {
       ${!isV && p.sellers.lead_time_days ? `<p class="muted">⏱ Ready in about ${p.sellers.lead_time_days} day(s) · يجهز خلال ${p.sellers.lead_time_days} يوم</p>` : ''}
       ${!isV ? `<p class="muted">🚚 Estimated delivery: <b>${arrivalRange(p.sellers.lead_time_days)}</b> if you order today · التوصيل المتوقع إذا طلبتِ اليوم</p>` : ''}
     </div></div>
-    <h2>Reviews · التقييمات</h2><div id="pmRev"><p class="muted">Loading…</p></div>`;
-  $('#pm').classList.add('open');
+    <h2>Reviews · التقييمات</h2><div id="pmRev"><p class="muted">Loading…</p></div>
+    ${miniRow('More from this shop · المزيد من هذا المتجر', ALL.filter(x => x.seller_id === p.seller_id && x.id !== p.id && x.kind !== 'voucher').slice(0, 8))}
+    ${miniRow('You may also like · قد يعجبك أيضاً', ALL.filter(x => x.category === p.category && x.seller_id !== p.seller_id && x.kind !== 'voucher').slice(0, 8))}`;
+  Seen.add(p.id);
+  $('#pm').classList.add('open'); $('#pm .box').scrollTop = 0;
   const { data } = await sb.from('reviews').select('*').eq('product_id', id).eq('status', 'published').order('created_at', { ascending: false }).limit(20);
   $('#pmRev').innerHTML = reviewList(data);
 }
@@ -178,9 +187,28 @@ const Fav = {
   ids() { try { return JSON.parse(localStorage.getItem('ward_favs') || '[]'); } catch { return []; } },
   has(id) { return this.ids().includes(id); },
   toggle(id) { const a = this.ids(); const i = a.indexOf(id); i < 0 ? a.unshift(id) : a.splice(i, 1);
-    try { localStorage.setItem('ward_favs', JSON.stringify(a.slice(0, 200))); } catch {} return i < 0; }
+    try { localStorage.setItem('ward_favs', JSON.stringify(a.slice(0, 200))); } catch {}
+    sb.auth.getSession().then(({ data: { session } }) => { if (session) sb.auth.updateUser({ data: { favs: a.slice(0, 200) } }).catch(() => {}); });
+    return i < 0; },
+  async sync() { // merge this device's favourites with the account's, so they follow her to any phone
+    try { const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+      const acc = (session.user.user_metadata || {}).favs || [], loc = this.ids();
+      const all = [...new Set([...loc, ...acc])].slice(0, 200);
+      localStorage.setItem('ward_favs', JSON.stringify(all));
+      if (all.length !== acc.length) await sb.auth.updateUser({ data: { favs: all } });
+    } catch {} }
 };
-function toggleFav(id) { const added = Fav.toggle(id); toast(added ? 'Saved to favourites · اتحفظ في المفضّلة ♥' : 'Removed from favourites · اتشال من المفضّلة'); render(); }
+// Recently viewed: this device only
+const Seen = {
+  ids() { try { return JSON.parse(localStorage.getItem('ward_seen') || '[]'); } catch { return []; } },
+  add(id) { const a = this.ids().filter(x => x !== id); a.unshift(id); try { localStorage.setItem('ward_seen', JSON.stringify(a.slice(0, 20))); } catch {} }
+};
+function miniRow(title, items) {
+  if (!items.length) return '';
+  return `<h2>${title}</h2><div class="shoprow">${items.map(p => `<a class="shopcard" href="#" onclick="openPM(${p.id});return false">
+    <div class="lg" style="border-radius:8px;background-image:url('${esc(imgUrl(p.images[0]))}')"></div><b>${esc(p.title)}</b><span class="price">${aed(p.price)}</span></a>`).join('')}</div>`;
+}
+function toggleFav(id) { const added = Fav.toggle(id); toast(added ? 'Saved to favourites · حُفظ في المفضّلة ♥' : 'Removed from favourites · أُزيل من المفضّلة'); render(); }
 // Estimated delivery window: preparation days + 1 to 3 days delivery (an estimate, shown as a range)
 function arrivalRange(lead) {
   const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
