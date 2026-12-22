@@ -5,7 +5,7 @@
 // Sends only to the email typed in that new application row, once (idempotency key = row id).
 // No prices, dates or promises in the text (Rania, 22 Dec 2026).
 
-const FROM = "WARD · ورد <welcome@wardworld.org>";
+const FROM = "WARD · ورد <welcome@mail.wardworld.org>";
 const REPLY_TO = "rania@wardworld.org";
 
 const esc = (s: string) =>
