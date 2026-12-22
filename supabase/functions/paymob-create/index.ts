@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
       },
       special_reference: `${checkout_group}-${Date.now()}`,   // must be unique per attempt; group is recovered from the prefix
       notification_url: `${env("SUPABASE_URL")}/functions/v1/paymob-webhook`,
-      redirection_url: `${site}/order.html?ref=${encodeURIComponent(orders[0].ref)}&paid=1`,
+      redirection_url: `${site}/market/order.html?ref=${encodeURIComponent(orders[0].ref)}&paid=1`,
     };
 
     const res = await fetch(`${PAYMOB_BASE}/v1/intention/`, {

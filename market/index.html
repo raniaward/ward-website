@@ -64,7 +64,7 @@ async function shopHeader() {
     ${ALL.some(x => x.kind === 'voucher') ? `<p><button class="btn" onclick="giftFrom('${s.id}')">🌱 Grow with this shop — Advance Purchase Voucher · انمي مع المتجر — قسيمة شراء مسبق</button></p>` : ''}
     ${isPaused(s) ? `<div class="note" style="background:#fff3cd">⏸ This shop is on a break until <b>${fmtDate(s.paused_until)}</b> and isn't taking orders. · المتجر في إجازة لحد ${fmtDate(s.paused_until)}.${s.pause_message ? '<br>' + esc(s.pause_message) : ''}</div>` : ''}
     ${s.lead_time_days ? `<p class="muted">⏱ Orders are ready in about ${s.lead_time_days} day(s). · الطلب بيجهز في حوالي ${s.lead_time_days} يوم.</p>` : ''}
-    <p><button class="btn ghost" onclick="askShop('${s.id}', '${esc(s.shop_name).replace(/'/g, '')}')">💬 Ask the shop · اسألي المتجر</button></p>
+    <p><button class="btn ghost" onclick="askShop(${esc(JSON.stringify(String(s.id ?? '')))}, ${esc(JSON.stringify(String(s.shop_name ?? '')))})">💬 Ask the shop · اسألي المتجر</button></p>
     <p class="muted"><a href="/market/">← All shops · كل المتاجر</a></p>`;
   const { data: rv } = await sb.from('reviews').select('*').eq('seller_id', s.id).eq('status', 'published').order('created_at', { ascending: false }).limit(30);
   $('#shopReviews').innerHTML = `<h2>Reviews · التقييمات</h2><div class="card">${reviewList(rv)}</div>`;
@@ -114,7 +114,7 @@ async function openPM(id) {
   const avail = !paused && (isV || p.stock > 0);
   $('#pmBody').innerHTML = `<div class="pd">
     <div><div class="main" id="mainImg" style="background-image:url('${esc(imgUrl(imgs[0]))}')"></div>
-      <div class="thumbs">${imgs.map(i => `<div style="background-image:url('${esc(imgUrl(i))}')" onclick="$('#mainImg').style.backgroundImage='url(${esc(imgUrl(i))})'"></div>`).join('')}</div></div>
+      <div class="thumbs">${imgs.map(i => `<div style="background-image:url('${esc(imgUrl(i))}')" onclick="$('#mainImg').style.backgroundImage=this.style.backgroundImage"></div>`).join('')}</div></div>
     <div>${isV ? '<span class="vbadge">🌱 Advance Purchase Voucher · قسيمة شراء مسبق</span>' : ''}
       <h2 style="margin-top:4px">${esc(p.title)}</h2>
       <p><a href="?shop=${encodeURIComponent(p.sellers.slug)}">${esc(p.sellers.shop_name)}</a> · <span class="muted">${esc(p.sellers.emirate || '')}</span></p>

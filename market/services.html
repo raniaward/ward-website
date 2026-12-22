@@ -46,7 +46,7 @@ function draw() {
         ${s.lead_time_days ? `<span class="muted"> · books ${s.lead_time_days} day(s) ahead</span>` : ''}
         <ul style="margin:8px 0 8px 18px">${ps.map(p => `<li>${esc(p.title)} — <b>${aed(p.price)}</b></li>`).join('')}</ul>
         <a class="btn small" href="/market/?shop=${encodeURIComponent(s.slug)}">View &amp; book · احجزي</a>
-        <button class="btn small ghost" onclick="askShop('${s.id}','${esc(s.shop_name).replace(/'/g, '')}')">💬 Ask a question · اسألي</button></div></div>`; }).join('')
+        <button class="btn small ghost" onclick="askShop(${esc(JSON.stringify(String(s.id ?? '')))}, ${esc(JSON.stringify(String(s.shop_name ?? '')))})">💬 Ask a question · اسألي</button></div></div>`; }).join('')
     || '<p class="empty">No services match. · مفيش نتايج.</p>';
 }
 $('#q').oninput = draw;

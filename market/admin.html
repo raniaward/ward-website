@@ -129,7 +129,7 @@ async function vouchers() {
   $('#pane').innerHTML = `<div class="note">Each voucher belongs to one shop. Codes activate automatically when the voucher order is marked delivered or paid.</div>
   <div style="overflow-x:auto"><table><tr><th>Code</th><th>Shop</th><th>Value</th><th>Balance</th><th>Status</th><th>Expires</th><th></th></tr>
   ${(data || []).map(v => `<tr><td>${esc(v.code)}</td><td>${esc(v.sellers?.shop_name)}</td><td>${aed(v.value)}</td><td>${aed(v.balance)}</td><td>${tag(v.status)}</td><td>${fmtDate(v.expires_at)}</td>
-    <td>${['pending','active'].includes(v.status) ? `<button class="btn small ghost" onclick="voidV('${esc(v.code)}')">Void</button>` : ''}</td></tr>`).join('')}
+    <td>${['pending','active'].includes(v.status) ? `<button class="btn small ghost" onclick="voidV(${esc(JSON.stringify(String(v.code ?? '')))})">Void</button>` : ''}</td></tr>`).join('')}
   </table></div>${(data || []).length ? '' : '<p class="muted">No vouchers yet.</p>'}`;
 }
 async function voidV(c) { if (!confirm('Void this voucher?')) return; const { error } = await sb.from('vouchers').update({ status: 'void' }).eq('code', c); toast(error ? errMsg(error) : 'Voided'); vouchers(); }
