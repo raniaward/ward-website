@@ -69,13 +69,13 @@ function header(active) {
   h.after(bar);
   sb.auth.getSession().then(({ data: { session } }) => {
     if (!session) {
-      bar.innerHTML = `<span>New here? · جديدة هنا؟</span>
-        <a class="btn small" href="/market/seller.html#signup" onclick="if(location.pathname.endsWith('seller.html'))setTimeout(()=>location.reload(),50)">Sign up · حساب جديد</a>
-        <a class="btn small ghost" href="/market/seller.html#login" onclick="if(location.pathname.endsWith('seller.html'))setTimeout(()=>location.reload(),50)">Log in · دخول</a>`;
+      bar.innerHTML = `<span>New here? · جديدة على ورد؟</span>
+        <a class="btn small" href="/market/account.html#signup" onclick="if(location.pathname.endsWith('account.html'))setTimeout(()=>location.reload(),50)">Sign up · حساب جديد</a>
+        <a class="btn small ghost" href="/market/account.html#login" onclick="if(location.pathname.endsWith('account.html'))setTimeout(()=>location.reload(),50)">Log in · دخول</a>`;
       return;
     }
     const nav = h.querySelector('nav'); const al = document.createElement('a');
-    al.href = '/market/seller.html'; al.textContent = 'My account · حسابي'; nav.insertBefore(al, nav.lastElementChild);
+    al.href = '/market/account.html'; al.textContent = 'My account · حسابي'; nav.insertBefore(al, nav.lastElementChild);
     bar.innerHTML = `Logged in as <b>${esc(session.user.email)}</b> · مسجّلة دخول
       <button class="btn small ghost" onclick="logout()">Log out · خروج</button>`;
   });
@@ -85,7 +85,7 @@ function header(active) {
   Cart.badge();
 }
 
-async function logout() { await sb.auth.signOut(); location.href = '/market/seller.html'; }
+async function logout() { await sb.auth.signOut(); location.href = '/market/account.html'; }
 
 function stars(avg, n) {
   if (!n) return '';

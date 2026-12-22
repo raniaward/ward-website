@@ -5,7 +5,7 @@
 <title>Cart · السلة — WARD</title>
 <meta name="robots" content="noindex"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="market.css?v=18">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="ward.js?v=16"></script>
+<script src="ward.js?v=17"></script>
 <link rel="stylesheet" href="/palette.css?v=1"></head>
 <body>
 <main class="wrap" style="max-width:860px">
@@ -31,7 +31,7 @@
       <label>Payment · الدفع</label>
       <div style="margin:6px 0 12px;line-height:2">
         <label style="font-weight:normal"><input type="radio" name="pay" value="cod" checked style="width:auto;margin:0 6px"> Cash on delivery · الدفع عند الاستلام <span class="muted" id="codFee"></span></label>
-        <label style="font-weight:normal;opacity:.55" id="cardOpt"><input type="radio" name="pay" value="card" disabled style="width:auto;margin:0 6px"> <span id="cardTxt">Card — coming soon · الدفع بالكارت قريباً</span></label>
+        <label style="font-weight:normal;opacity:.55" id="cardOpt"><input type="radio" name="pay" value="card" disabled style="width:auto;margin:0 6px"> <span id="cardTxt">Card, Apple Pay and pay in instalments — coming soon · البطاقة وApple Pay والدفع بالتقسيط — قريباً</span></label>
       </div>
       <label>Have a voucher code? (optional) · عندك كود قسيمة؟</label>
       <div style="display:flex;gap:8px;align-items:center"><input id="vcode" placeholder="WV-XXXXXXXX" style="max-width:220px;text-transform:uppercase">
@@ -49,7 +49,33 @@ header('');
 let PRODS = [], S = {};
 $('select[name=emirate]').innerHTML = EMIRATES.map(e => `<option>${e}</option>`).join('');
 
+async function fillFromAccount() {
+  try {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) {
+      const p = document.createElement('p'); p.className = 'muted';
+      p.innerHTML = 'Have an account? <a href="/market/account.html?back=cart">Log in</a> to use your saved address and see this order in My orders. · لديكِ حساب؟ <a href="/market/account.html?back=cart">سجّلي الدخول</a> لاستخدام عنوانك المحفوظ.';
+      $('#cf').prepend(p); return; }
+    const m = session.user.user_metadata || {}, f = $('#cf');
+    const set = (n, v) => { const el = f.querySelector(`[name=${n}]`); if (el && v && !el.value) el.value = v; };
+    set('name', m.full_name); set('phone', m.phone); set('email', session.user.email); set('address', m.address);
+    if (m.emirate) f.querySelector('[name=emirate]').value = m.emirate;
+    const lab = document.createElement('label'); lab.style.fontWeight = 'normal';
+    lab.innerHTML = '<input type="checkbox" id="saveAddr" checked style="width:auto;margin:0 6px"> Save this address to my account · احفظي هذا العنوان في حسابي';
+    f.querySelector('#addrBox').after(lab);
+  } catch {}
+}
+async function rememberOrders(data, f) {
+  try {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+    const m = session.user.user_metadata || {}, prev = Array.isArray(m.orders) ? m.orders : [];
+    const add = data.map(o => ({ ref: o.ref, shop: o.shop || '', total: o.total, at: new Date().toISOString() }));
+    const upd = { orders: prev.concat(add).slice(-50) };
+    if ($('#saveAddr') && $('#saveAddr').checked) Object.assign(upd, { full_name: m.full_name || f.get('name'), phone: f.get('phone'), emirate: f.get('emirate'), address: f.get('address') });
+    await sb.auth.updateUser({ data: upd });
+  } catch {}
+}
 async function init() {
+  fillFromAccount();
   await loadRates();
   const { data: st } = await sb.from('ward_settings').select('delivery_fee,cod_fee').single();
   S = st || { delivery_fee: 20, cod_fee: 7 };
@@ -153,6 +179,7 @@ $('#cf').onsubmit = async e => {
   });
   if (error) { toast(errMsg(error)); b.disabled = false; b.textContent = 'Place order · أكّدي الطلب'; return; }
   try { localStorage.setItem('ward_phone', f.get('phone')); } catch {}
+  await rememberOrders(data, f);
   // notify WARD by email (free Web3Forms); never blocks the buyer
   try { fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ access_key: 'f21e0196-4584-4e59-af8e-26524f373dee', subject: 'WARD new order: ' + data.map(o => o.ref).join(', '), from_name: 'WARD marketplace',
