@@ -19,7 +19,7 @@ function html(name: string) {
 <tr><td align="center" style="padding:28px 24px 8px;font-family:Georgia,serif;font-size:30px;color:#6E1E2B">ورد · WARD</td></tr>
 <tr><td style="padding:8px 28px 4px" dir="rtl" align="right">
 <p style="font-size:17px;line-height:1.8;margin:0 0 12px">أهلاً ${n || ""}،</p>
-<p style="font-size:16px;line-height:1.8;margin:0 0 12px">شكراً على تقديمك في ورد. استلمنا طلبك وبنراجعه دلوقتي، وهنرد عليكي قريباً.</p>
+<p style="font-size:16px;line-height:1.8;margin:0 0 12px">شكراً لتقديمك إلى ورد. استلمنا طلبك ونراجعه الآن، وسنتواصل معكِ قريباً.</p>
 <p style="font-size:16px;line-height:1.8;margin:0 0 20px;color:#2F4A35">فريق ورد</p>
 </td></tr>
 <tr><td style="padding:0 28px"><hr style="border:0;border-top:1px solid #C4A05A;margin:0"></td></tr>
@@ -37,7 +37,7 @@ You received this email because this address was entered in the Founding 100 app
 function text(name: string) {
   const n = name.trim().slice(0, 80);
   return `أهلاً ${n}،
-شكراً على تقديمك في ورد. استلمنا طلبك وبنراجعه دلوقتي، وهنرد عليكي قريباً.
+شكراً لتقديمك إلى ورد. استلمنا طلبك ونراجعه الآن، وسنتواصل معكِ قريباً.
 فريق ورد
 
 Hello ${n || "there"},
