@@ -99,6 +99,11 @@ function applyView() {
   $('#app').innerHTML = `<h1>Open your shop <span class="ar">· افتحي متجرك</span></h1>
   <p class="muted">Logged in as ${esc(USER.email)} · <a href="#" onclick="logout();return false"><b>Log out · خروج</b></a></p>
   <form class="card" id="sf" style="margin-top:14px">${shopForm()}
+    <div class="card" style="background:var(--cream)" id="docsCard"><b>Verification documents · مستندات التوثيق</b>
+    <p class="muted" style="margin:4px 0 8px">Upload your trade licence / permit and your Emirates ID (front). Only WARD's admin team can see them; they are used to verify your shop and are never shown to buyers. JPG, PNG or PDF, max 5 MB. · ارفعي الرخصة وصورة الهوية الإماراتية. لا يراها إلا فريق ورد، وتُستخدم للتوثيق فقط ولا تظهر للمشترين.</p>
+    <div class="row"><div><label>Trade licence / permit · الرخصة</label><input type="file" id="docLicence" accept="image/jpeg,image/png,image/webp,application/pdf" ></div>
+    <div><label>Emirates ID (front) · الهوية الإماراتية</label><input type="file" id="docId" accept="image/jpeg,image/png,image/webp,application/pdf" ></div></div>
+    <p id="docStatus" class="muted" style="margin:6px 0 0"></p></div>
     <label style="font-weight:normal"><input type="checkbox" required style="width:auto;margin:0 6px">
     I confirm the business is at least 51% woman-owned and I accept the <a href="/terms.html" target="_blank">Conditions of Use</a> and <a href="/conduct.html" target="_blank">Seller Code of Conduct</a>.
     <span class="ar">أؤكد إن المشروع مملوك لسيدة بنسبة 51% على الأقل وأوافق على الشروط وميثاق البائعات.</span></label><br>
@@ -110,6 +115,7 @@ function applyView() {
     f.slug = (f.shop_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop') + '-' + USER.id.slice(0, 4);
     const { error } = await sb.from('sellers').insert(f);
     if (error) return toast(errMsg(error));
+    for (const [k, id] of [['licence', 'docLicence'], ['emirates-id', 'docId']]) { const inp = $('#' + id); if (inp && inp.files[0]) await uploadDoc(k, inp, true); }
     toast('Submitted · تم الإرسال'); boot();
   };
 }
@@ -284,7 +290,11 @@ async function earningsPane() {
 let SHOPIMG = {};
 function shopPane() {
   SHOPIMG = { logo_url: SELLER.logo_url, cover_url: SELLER.cover_url };
-  $('#pane').innerHTML = `<form class="card" id="sf">
+  $('#pane').innerHTML = `<div class="card" style="background:var(--cream)" id="docsCard"><b>Verification documents · مستندات التوثيق</b>
+    <p class="muted" style="margin:4px 0 8px">Upload your trade licence / permit and your Emirates ID (front). Only WARD's admin team can see them; they are used to verify your shop and are never shown to buyers. JPG, PNG or PDF, max 5 MB. · ارفعي الرخصة وصورة الهوية الإماراتية. لا يراها إلا فريق ورد، وتُستخدم للتوثيق فقط ولا تظهر للمشترين.</p>
+    <div class="row"><div><label>Trade licence / permit · الرخصة</label><input type="file" id="docLicence" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="uploadDoc('licence',this)"></div>
+    <div><label>Emirates ID (front) · الهوية الإماراتية</label><input type="file" id="docId" accept="image/jpeg,image/png,image/webp,application/pdf" onchange="uploadDoc('emirates-id',this)"></div></div>
+    <p id="docStatus" class="muted" style="margin:6px 0 0"></p></div><form class="card" id="sf">
     <div class="row"><div><label>Shop logo · لوجو المتجر</label><div class="imgs" id="logoPrev"></div><input type="file" accept="image/jpeg,image/png,image/webp" onchange="shopImg('logo_url',this)"></div>
     <div><label>Cover photo · صورة الغلاف</label><div class="imgs" id="coverPrev"></div><input type="file" accept="image/jpeg,image/png,image/webp" onchange="shopImg('cover_url',this)"></div></div>
     <div class="card" style="background:var(--cream)"><b>Availability · مواعيد الشغل</b>
@@ -293,7 +303,7 @@ function shopPane() {
       <label>Message while paused (optional) · رسالة وقت الإيقاف</label><input name="pause_message" maxlength="200" value="${esc(SELLER.pause_message || '')}" placeholder="e.g. Back after Eid · راجعين بعد العيد"></div>
     ${shopForm(SELLER)}<button class="btn">Save · حفظ</button>
     <a class="btn ghost" href="/market/?shop=${encodeURIComponent(SELLER.slug)}" target="_blank">See my shop page · شوفي صفحة متجرك</a></form>`;
-  drawShopImgs();
+  drawShopImgs(); docStatus();
   $('#sf').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(f, SHOPIMG);
     f.paused_until = f.paused_until || null; f.lead_time_days = +f.lead_time_days || 0;
@@ -304,6 +314,23 @@ function shopPane() {
 function drawShopImgs() {
   $('#logoPrev').innerHTML = SHOPIMG.logo_url ? `<div style="background-image:url('${esc(imgUrl(SHOPIMG.logo_url))}')"></div>` : '';
   $('#coverPrev').innerHTML = SHOPIMG.cover_url ? `<div style="width:140px;background-image:url('${esc(imgUrl(SHOPIMG.cover_url))}')"></div>` : '';
+}
+// Verification documents: private bucket "seller-docs", folder = seller's user id (see supabase/migrations/20261222_seller_docs.sql)
+async function uploadDoc(kind, inp, quiet) {
+  let file = inp.files[0]; if (!file) return;
+  if (file.type !== 'application/pdf') { if (file.size > 20971520) return toast('File too large · الملف كبير'); file = await shrinkImage(file, 2000, 600 * 1024); }
+  if (file.size > 5242880) return toast('Max 5 MB · الحد الأقصى 5 ميجابايت');
+  const ext = file.type === 'application/pdf' ? 'pdf' : (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const { error } = await sb.storage.from('seller-docs').upload(`${USER.id}/${kind}-${Date.now()}.${ext}`, file, { contentType: file.type });
+  if (error) return toast(/bucket/i.test(error.message) ? 'Document upload is being set up. Please try again later. · رفع المستندات قيد التجهيز' : errMsg(error));
+  if (!quiet) toast('Uploaded · تم الرفع ✓'); docStatus();
+}
+async function docStatus() {
+  const el = $('#docStatus'); if (!el) return;
+  const { data, error } = await sb.storage.from('seller-docs').list(USER.id);
+  if (error) { el.textContent = ''; return; }
+  const has = k => (data || []).some(f => f.name.startsWith(k));
+  el.innerHTML = `${has('licence') ? '✓ Licence uploaded · تم رفع الرخصة' : '✗ Licence missing · الرخصة غير مرفوعة'} &nbsp;·&nbsp; ${has('emirates-id') ? '✓ ID uploaded · تم رفع الهوية' : '✗ ID missing · الهوية غير مرفوعة'}`;
 }
 async function shopImg(key, inp) {
   const orig = inp.files[0]; if (!orig) return;

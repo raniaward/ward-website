@@ -47,7 +47,7 @@ async function sellers() {
   $('#pane').innerHTML = `<div style="overflow-x:auto"><table><tr><th>Shop</th><th>Owner</th><th>Category / Emirate</th><th>Licence</th><th>Plan</th><th>Status</th><th></th></tr>
   ${(data || []).map(s => `<tr><td><b>${esc(s.shop_name)}</b><br><a href="/market/?shop=${encodeURIComponent(s.slug)}" target="_blank">view</a> ${s.instagram ? '· ' + esc(s.instagram) : ''}<br><span class="muted">${esc(s.bio || '').slice(0, 120)}</span></td>
     <td>${esc(s.profiles?.full_name)}<br>${esc(s.profiles?.email)}<br><a href="https://wa.me/${esc((s.whatsapp || '').replace(/\D/g,''))}" target="_blank">${esc(s.whatsapp)}</a></td>
-    <td>${esc(catName(s.category))}<br>${esc(s.emirate)}</td><td>${esc(s.entity)}<br>${esc(s.licence_no)}</td>
+    <td>${esc(catName(s.category))}<br>${esc(s.emirate)}</td><td>${esc(s.entity)}<br>${esc(s.licence_no)}<br><button class="btn small ghost" onclick="viewDocs('${s.id}')">Documents</button></td>
     <td><select onchange="upd('${s.id}',{plan:this.value})" style="margin:0">${[['starter','Standard · AED 2,400/yr'],['growth','Founding 100 · AED 1,200 yr 1'],['premium','Premium · AED 3,400/yr']].map(([v, l]) => `<option value="${v}" ${v===s.plan?'selected':''}>${l}</option>`).join('')}</select></td>
     <td>${tag(s.status)}<br><span class="muted">${fmtDate(s.created_at)}</span></td>
     <td>${s.status !== 'approved' ? `<button class="btn small" onclick="if(confirm('Approve only after the trade licence is checked. Approved shops show the WARD Verified badge. Approve?'))upd('${s.id}',{status:'approved'})">Approve</button>` : ''}
@@ -302,6 +302,18 @@ async function spUpd(t, id, row) { const { error } = await sb.from(t).update(row
 async function alloc(e, pid) { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); f.programme_id = pid;
   const { error } = await sb.from('sponsor_allocations').insert(f); toast(error ? errMsg(error) : 'Allocated'); sponsors(); }
 boot();
+
+// Verification documents (private bucket seller-docs): open each with a 2-minute signed link
+async function viewDocs(id) {
+  const { data, error } = await sb.storage.from('seller-docs').list(id);
+  if (error) return toast(errMsg(error));
+  if (!data || !data.length) return toast('No documents uploaded yet');
+  for (const f of data) {
+    const { data: u, error: e2 } = await sb.storage.from('seller-docs').createSignedUrl(`${id}/${f.name}`, 120);
+    if (!e2 && u) window.open(u.signedUrl, '_blank', 'noopener');
+  }
+  toast('Check: licence valid, owner name = ID name, woman-owned. Then approve.');
+}
 </script>
 </body>
 </html>
