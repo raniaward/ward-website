@@ -215,11 +215,32 @@ async function ordersPane() {
     <div class="muted">${esc(o.address)}, ${esc(o.emirate || '')}${o.notes ? ' — “' + esc(o.notes) + '”' : ''}</div>
     <div class="split" style="margin-top:6px"><span>Payment</span><span>${esc(o.payment_method.toUpperCase())} · ${tag(o.payment_status)}</span></div>
     <div class="split"><span>You receive · صافي لكِ</span><b class="price">${aed(o.seller_net)}</b></div>
-    <div style="margin-top:8px">${(next[o.status] || []).map(([s, l]) => `<button class="btn small ${s==='cancelled'?'ghost':''}" onclick="setStatus(${o.id},'${s}')">${l}</button>`).join(' ')}
+    <div style="margin-top:8px">${(next[o.status] || []).map(([s, l]) => `<button class="btn small ${s==='cancelled'?'ghost':''}" onclick="${s==='shipped' ? `shipForm(${o.id})` : `setStatus(${o.id},'${s}')`}">${l}</button>`).join(' ')}
+    <div id="ship${o.id}"></div>
+    ${['shipped','delivered'].includes(o.status) && o.expected_delivery ? `<p class="muted">🚚 ${esc(o.courier || '')}${o.tracking_no ? ' · ' + esc(o.tracking_no) : ''} · Expected · متوقع ${fmtDate(o.expected_delivery)}</p>` : ''}
     ${o.status==='shipped' ? '<span class="muted">WARD marks it delivered once the buyer receives it. · وَرد بتأكد التسليم.</span>' : ''}
     ${o.status==='delivered' ? `<a class="btn small ghost" target="_blank" href="https://wa.me/${esc(o.buyer_phone.replace(/\D/g,''))}?text=${encodeURIComponent('Thank you for your order from ' + SELLER.shop_name + ' 🌷 Please rate it here / قيّمي طلبك هنا: https://wardworld.org/market/order.html?ref=' + o.ref)}">Ask for a review on WhatsApp · اطلبي تقييم</a>` : ''}
     ${o.voucher_applied > 0 ? `<p class="muted">Voucher ${esc(o.voucher_code)} used: − ${aed(o.voucher_applied)}</p>` : ''}</div></div>`).join('')
     || '<p class="muted">No orders yet. · لا توجد طلبات بعد.</p>';
+}
+// Shipping: no courier is contracted yet. Open seller.html?test=1 to also get the practice courier, which makes up a TEST- number.
+const TEST_COURIER = 'WARD Test Courier (practice only · تجربة فقط)';
+function shipForm(id) {
+  const day = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+  const test = new URLSearchParams(location.search).get('test') === '1';
+  $('#ship' + id).innerHTML = `<form style="margin-top:10px" onsubmit="shipOrder(event,${id})">
+    <label>Delivery date · تاريخ التوصيل</label><input type="date" name="date" required min="${day(0)}" max="${day(60)}" value="${day(2)}">
+    <label>Who delivers it? · من سيوصّل الطلب؟</label><input name="courier" maxlength="60" value="${test ? esc(TEST_COURIER) : ''}" placeholder="Courier name, or: I deliver it myself · اسم شركة التوصيل أو: أوصّله بنفسي">
+    <label>Tracking number (optional) · رقم التتبع (اختياري)</label><input name="tracking" maxlength="60" value="${test ? 'TEST-' + Math.random().toString(36).slice(2, 10).toUpperCase() : ''}">
+    <button class="btn small">Confirm: it's on the way · تأكيد الشحن</button></form>`;
+}
+async function shipOrder(e, id) {
+  e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('button'); b.disabled = true;
+  let { error } = await sb.rpc('ship_order', { p_order: id, p_date: f.get('date'), p_courier: f.get('courier') || null, p_tracking: f.get('tracking') || null });
+  // Until 20261225_shipping.sql has been run, fall back to the plain status change.
+  if (error && error.code === 'PGRST202') ({ error } = await sb.rpc('set_order_status', { p_order: id, p_status: 'shipped' }));
+  if (error) { b.disabled = false; return toast(errMsg(error)); }
+  ordersPane();
 }
 async function setStatus(id, s) {
   if (s === 'cancelled' && !confirm('Cancel this order? · تلغي الطلب؟')) return;

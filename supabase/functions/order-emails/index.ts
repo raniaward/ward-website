@@ -4,7 +4,8 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 // Each webhook must send the header  x-ward-hook: <WARD_HOOK_SECRET>.
 // Sends: new order -> seller (alert) + buyer (if she gave an email); accepted/shipped/delivered -> buyer.
-// UNVERIFIED column names: buyer email is read from buyer_email or email. Check once in Table Editor.
+// Buyer emails carry the shop name, the items and an estimated delivery range. Same rule as arrivalRange() in
+// market/index.html: preparation days (sellers.lead_time_days) + 1 to 3 days; once shipped, the seller's date (orders.expected_delivery).
 // NOT DEPLOYED YET (22 Dec 2026). Deploy: supabase functions deploy order-emails --no-verify-jwt
 
 const FROM = "WARD · ورد <orders@mail.wardworld.org>";
@@ -35,7 +36,26 @@ async function send(to: string, subject: string, html: string, key: string, idem
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": idem },
     body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html }),
   });
+  if (!r.ok) console.error("resend failed", idem, r.status, await r.text());
   return r.ok;
+}
+
+// Reads through the REST API with the service role. Returns [] on any failure, so an email still goes out without the extras.
+async function rows(path: string): Promise<any[]> {
+  const url = Deno.env.get("SUPABASE_URL"), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !srk) return [];
+  try {
+    const r = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: srk, Authorization: `Bearer ${srk}` } });
+    if (!r.ok) { console.error("read failed", path.split("?")[0], r.status); return []; }
+    return await r.json();
+  } catch (e) { console.error("read failed", path.split("?")[0], String(e)); return []; }
+}
+
+function range(from: Date, a: number, b: number): [string, string] {
+  const d = (n: number, loc: string) =>
+    new Date(from.getTime() + n * 864e5).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Dubai" });
+  if (a === b) return [d(a, "ar-AE-u-nu-latn"), d(a, "en-GB")];
+  return [`${d(a, "ar-AE-u-nu-latn")} – ${d(b, "ar-AE-u-nu-latn")}`, `${d(a, "en-GB")} – ${d(b, "en-GB")}`];
 }
 
 const STATUS: Record<string, [string, string]> = {
@@ -61,14 +81,36 @@ Deno.serve(async (req) => {
   const track = `${SITE}/market/order.html?ref=${encodeURIComponent(o.ref ?? "")}`;
   const sent: string[] = [];
 
+  const statusChanged = body.type === "UPDATE" && o.status && o.status !== old.status && STATUS[o.status];
+  let ar$ = "", en$ = "", shop = "";
+  if (okEmail(buyer) && (body.type === "INSERT" || statusChanged)) {
+    const [sel, items] = await Promise.all([
+      rows(`sellers?id=eq.${encodeURIComponent(o.seller_id ?? "")}&select=shop_name,lead_time_days`),
+      rows(`order_items?order_id=eq.${encodeURIComponent(o.id ?? "")}&select=title,qty,price,products(kind)`),
+    ]);
+    shop = sel[0]?.shop_name ?? "";
+    const list = items.map((i) => `${esc(i.title)} × ${Number(i.qty)} · ${aed(i.price * i.qty)}`).join("<br>");
+    if (body.type === "INSERT" && list) { ar$ += `<p>${list}</p>`; en$ += `<p>${list}</p>`; }
+    // Advance Purchase Vouchers are not delivered, so a voucher-only order gets no delivery date.
+    const parcel = items.some((i) => i.products?.kind !== "voucher");
+    const prep = Math.max(0, Number(sel[0]?.lead_time_days) || 0);
+    let eta: [string, string] | null = null;
+    if (parcel && sel.length) {
+      if (body.type === "INSERT" || o.status === "accepted") eta = range(new Date(o.created_at ?? Date.now()), prep + 1, prep + 3);
+      else if (o.status === "shipped") eta = o.expected_delivery ? range(new Date(o.expected_delivery + "T08:00:00Z"), 0, 0) : range(new Date(), 1, 3);
+    }
+    if (eta) {
+      ar$ += `<p>التوصيل المتوقع: <b>${eta[0]}</b></p>`;
+      en$ += `<p>Estimated delivery: <b>${eta[1]}</b></p>`;
+    }
+    if (parcel && o.status === "shipped" && o.courier) { ar$ += `<p>شركة التوصيل: ${esc(o.courier)}</p>`; en$ += `<p>Delivered by: ${esc(o.courier)}</p>`; }
+    if (parcel && o.status === "shipped" && o.tracking_no) { ar$ += `<p>رقم التتبع: <b dir="ltr">${esc(o.tracking_no)}</b></p>`; en$ += `<p>Tracking number: <b>${esc(o.tracking_no)}</b></p>`; }
+  }
+
   if (body.type === "INSERT") {
     // seller alert
-    const url = Deno.env.get("SUPABASE_URL"), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (url && srk && o.seller_id) {
-      const r = await fetch(`${url}/rest/v1/profiles?id=eq.${encodeURIComponent(o.seller_id)}&select=email,full_name`, {
-        headers: { apikey: srk, Authorization: `Bearer ${srk}` },
-      });
-      const p = r.ok ? (await r.json())[0] : null;
+    if (o.seller_id) {
+      const p = (await rows(`profiles?id=eq.${encodeURIComponent(o.seller_id)}&select=email,full_name`))[0];
       if (p?.email && okEmail(p.email)) {
         const html = wrap(
           `<p>وصلك طلب جديد على ورد 🌷</p><p>رقم الطلب: <b>${esc(o.ref)}</b><br>العميلة: ${esc(o.buyer_name)}<br>الإجمالي: ${aed(o.total_paid)}</p><p>افتحي مركز البائعات لتأكيد الطلب.</p>${btn(`${SITE}/market/seller.html`, "مركز البائعات")}`,
@@ -78,13 +120,13 @@ Deno.serve(async (req) => {
     }
     if (okEmail(buyer)) {
       const html = wrap(
-        `<p>شكراً لطلبك من ورد 🌷</p><p>رقم الطلب: <b>${esc(o.ref)}</b><br>الإجمالي: ${aed(o.total_paid)}</p><p>سيتواصل معك المتجر عبر واتساب لتأكيد التوصيل.</p>${btn(track, "تتبّع طلبي")}`,
-        `<p>Thank you for your order.</p><p>Order <b>${esc(o.ref)}</b> · ${aed(o.total_paid)}</p><p>The shop will contact you on WhatsApp to confirm delivery.</p>`);
+        `<p>شكراً لطلبك من ورد 🌷</p><p>رقم الطلب: <b>${esc(o.ref)}</b>${shop ? `<br>المتجر: ${esc(shop)}` : ""}<br>الإجمالي: ${aed(o.total_paid)}</p>${ar$}<p>سيتواصل معك المتجر عبر واتساب لتأكيد التوصيل.</p>${btn(track, "تتبّع طلبي")}`,
+        `<p>Thank you for your order.</p><p>Order <b>${esc(o.ref)}</b>${shop ? ` · ${esc(shop)}` : ""} · Total ${aed(o.total_paid)}</p>${en$}<p>The shop will contact you on WhatsApp to confirm delivery.</p>`);
       if (await send(buyer, `Your WARD order ${o.ref} · طلبك من ورد`, html, key, `buyer-new-${o.id}`)) sent.push("buyer");
     }
-  } else if (body.type === "UPDATE" && o.status && o.status !== old.status && STATUS[o.status] && okEmail(buyer)) {
+  } else if (statusChanged && okEmail(buyer)) {
     const [ar, en] = STATUS[o.status];
-    const html = wrap(`<p>${ar}</p><p>رقم الطلب: <b>${esc(o.ref)}</b></p>${btn(track, "تتبّع طلبي")}`, `<p>${en}</p><p>Order <b>${esc(o.ref)}</b></p>`);
+    const html = wrap(`<p>${ar}</p><p>رقم الطلب: <b>${esc(o.ref)}</b></p>${ar$}${btn(track, "تتبّع طلبي")}`, `<p>${en}</p><p>Order <b>${esc(o.ref)}</b></p>${en$}`);
     if (await send(buyer, `Order ${o.ref}: ${o.status} · تحديث طلبك`, html, key, `buyer-${o.status}-${o.id}`)) sent.push("buyer-" + o.status);
   }
   return new Response(JSON.stringify({ sent }), { status: 200, headers: { "Content-Type": "application/json" } });

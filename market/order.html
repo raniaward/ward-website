@@ -30,13 +30,16 @@ $('#lf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.ta
 async function load() {
   const { data, error } = await sb.rpc('get_order', { p_ref: REF, p_phone: PHONE });
   if (error || !data) { $('#out').innerHTML = `<p class="empty">We couldn't find that order. Check the number and the mobile you used. · لم نجد الطلب. تأكدي من رقم الطلب ورقم الجوال.</p>`; return; }
-  O = data; try { localStorage.setItem('ward_phone', PHONE); } catch {}
+  O = data;
+  const { data: ship } = ['shipped','delivered'].includes(O.status) ? await sb.rpc('get_shipment', { p_ref: REF, p_phone: PHONE }) : { data: null };
+  try { localStorage.setItem('ward_phone', PHONE); } catch {}
   const steps = ['new','accepted','shipped','delivered'], idx = steps.indexOf(O.status);
   $('#out').innerHTML = `<div class="card">
     <div class="split"><b>Order ${esc(O.ref)}</b>${tag(O.status)}</div>
     <p class="muted">${fmtDate(O.created_at)} · Shop: <a href="/market/?shop=${encodeURIComponent(O.shop.slug)}">${esc(O.shop.name)}</a>
     · <a href="https://wa.me/${esc((O.shop.whatsapp || '').replace(/\D/g,''))}" target="_blank">WhatsApp the shop</a></p>
     ${idx >= 0 && !(O.items || []).every(i => i.kind === 'voucher') ? `<div class="chips">${steps.map((s, i) => `<span class="chip ${i <= idx ? 'on' : ''}">${['Received · استلمنا','Confirmed · تم التأكيد','On the way · في الطريق','Delivered · اتسلّم'][i]}</span>`).join('')}</div>` : ''}
+    ${ship && ship.expected_delivery && !(O.items || []).every(i => i.kind === 'voucher') ? `<p class="note">🚚 ${O.status === 'shipped' ? `Expected delivery · التوصيل المتوقع: <b>${fmtDate(ship.expected_delivery)}</b>` : 'Delivered · تم التسليم'}${ship.courier ? `<br>${esc(ship.courier)}` : ''}${ship.tracking_no ? `<br>Tracking number · رقم التتبع: <b>${esc(ship.tracking_no)}</b>` : ''}</p>` : ''}
     ${(O.items || []).map(i => `<div class="split"><span>${i.qty} × ${esc(i.title)}</span><span>${aed(i.price * i.qty)}</span></div>`).join('')}
     ${O.voucher_applied > 0 ? `<div class="split"><span>Voucher</span><span>− ${aed(O.voucher_applied)}</span></div>` : ''}
     <div class="split"><span>Delivery + fees</span><span>${aed(+O.delivery_fee + +O.handling_fee)}</span></div>
