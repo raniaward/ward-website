@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       .filter((n) => Number.isInteger(n) && n > 0);
     if (!methods.length) return json({ error: "payment methods not configured" }, 500);
 
-    const [first, ...rest] = (orders[0].buyer_name || "WARD Customer").trim().split(/\s+/);
+    const [fname, ...rest] = (orders[0].buyer_name || "WARD Customer").trim().split(/\s+/);
     const site = env("SITE_URL") || "https://wardworld.org";
 
     const body = {
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
         description: `WARD order ${o.ref}`,
       })),
       billing_data: {
-        first_name: first || "WARD",
+        first_name: fname || "WARD",
         last_name: rest.join(" ") || "Customer",
         phone_number: orders[0].buyer_phone,
         email: orders[0].buyer_email || "no-email@wardworld.org",
