@@ -213,6 +213,9 @@ async function ordersPane() {
     ${o.order_items.map(i => `<div class="split"><span>${i.qty} × ${esc(i.title)}</span><span>${aed(i.price * i.qty)}</span></div>`).join('')}
     <div class="split muted"><span>Buyer · العميلة</span><span>${esc(o.buyer_name)} · <a href="https://wa.me/${esc(o.buyer_phone.replace(/\D/g,''))}" target="_blank">${esc(o.buyer_phone)}</a></span></div>
     <div class="muted">${esc(o.address)}, ${esc(o.emirate || '')}${o.notes ? ' — “' + esc(o.notes) + '”' : ''}</div>
+    ${o.wa_state === 'cancelled' ? '<div class="muted">WhatsApp: the buyer cancelled · العميلة ألغت على واتساب</div>' : ''}
+    ${o.wa_confirmed_at ? `<div class="muted">✅ Confirmed on WhatsApp · أكّدت على واتساب${o.delivery_slot ? ' · Preferred time · الوقت المناسب: “' + esc(o.delivery_slot) + '”' : ''}</div>` : ''}
+    ${o.delivery_lat != null && o.delivery_lng != null ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.delivery_lat)},${Number(o.delivery_lng)}">📍 Buyer location · موقع العميلة</a>` : ''}
     <div class="split" style="margin-top:6px"><span>Payment</span><span>${esc(o.payment_method.toUpperCase())} · ${tag(o.payment_status)}</span></div>
     <div class="split"><span>You receive · صافي لكِ</span><b class="price">${aed(o.seller_net)}</b></div>
     <div style="margin-top:8px">${(next[o.status] || []).map(([s, l]) => `<button class="btn small ${s==='cancelled'?'ghost':''}" onclick="${s==='shipped' ? `shipForm(${o.id})` : `setStatus(${o.id},'${s}')`}">${l}</button>`).join(' ')}
