@@ -91,8 +91,8 @@ function shopForm(s = {}) {
     <div class="row"><div><label>Emirate · الإمارة</label><select name="emirate">${EMIRATES.map(e => `<option ${e===s.emirate?'selected':''}>${e}</option>`).join('')}</select></div>
     <div><label>WhatsApp</label><input name="whatsapp" required maxlength="20" value="${esc(s.whatsapp || (USER.user_metadata||{}).phone)}"></div></div>
     <div class="row"><div><label>Instagram (optional)</label><input name="instagram" maxlength="60" value="${esc(s.instagram)}" placeholder="@"></div>
-    <div><label>Business type · نوع النشاط</label><select name="entity">${['Home business permit','Freelance licence','Trade licence','Not licensed yet'].map(x => `<option ${x===s.entity?'selected':''}>${x}</option>`).join('')}</select></div></div>
-    <label>Licence / permit number (if any) · رقم الرخصة</label><input name="licence_no" maxlength="40" value="${esc(s.licence_no)}">
+    <div><label>Business type · نوع النشاط</label><select name="entity" ${s.status==='approved' ? 'disabled' : ''}>${['Home business permit','Freelance licence','Trade licence','Not licensed yet'].map(x => `<option ${x===s.entity?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <label>Licence / permit number (if any) · رقم الرخصة</label><input name="licence_no" maxlength="40" value="${esc(s.licence_no)}" ${s.status==='approved' ? 'readonly title="To change it after approval, contact WARD · للتغيير بعد الموافقة تواصلي مع وَرد"' : ''}>
     <label>About your shop · عن متجرك</label><textarea name="bio" rows="3" maxlength="500">${esc(s.bio)}</textarea>`;
 }
 function applyView() {

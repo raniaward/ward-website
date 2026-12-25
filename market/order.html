@@ -97,7 +97,7 @@ async function addPhotos(id, inp) {
   for (const orig of [...inp.files].slice(0, 4 - PHOTOS[id].length)) {
     if (orig.size > 20971520) { toast('Photo too large (max 20 MB)'); continue; }
     const file = await shrinkImage(orig);
-    const path = `r/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
+    const path = `r/${encodeURIComponent(REF)}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
     const { error } = await sb.storage.from('review-images').upload(path, file, { contentType: file.type });
     if (error) { toast(errMsg(error)); continue; }
     PHOTOS[id].push(path);
