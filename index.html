@@ -885,5 +885,17 @@ document.querySelectorAll('form input[placeholder],form textarea[placeholder]').
  }).catch(function(){f.dataset.saved=1;f.submit();});
 });})();
 </script>
+<script>
+// Other homepage forms: save a copy in the WARD database (admin "Website forms"), then send the email as before.
+['gifting','corporate','sellerhelp','partners','waitlist','investors'].forEach(function(n){var f=document.forms[n];if(!f)return;
+ f.addEventListener('submit',function(e){
+  if(f.dataset.saved)return; if(f.botcheck&&f.botcheck.checked)return; e.preventDefault();
+  var d={};new FormData(f).forEach(function(v,k){if(typeof v==='string')d[k]=d[k]?d[k]+', '+v:v.slice(0,1500)});
+  var go=function(){f.dataset.saved=1;f.submit();};
+  var t=setTimeout(go,4000);
+  fetch('https://ungagrjhdahwgrhsinwi.supabase.co/rest/v1/rpc/submit_lead',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_yP37gVP-FrT3o-xITXMOlg_ZLFHJRfL',Authorization:'Bearer sb_publishable_yP37gVP-FrT3o-xITXMOlg_ZLFHJRfL'},body:JSON.stringify({p_form:n,p_data:d})})
+  .catch(function(){}).then(function(){clearTimeout(t);go();});
+ });});
+</script>
 </body>
 </html>

@@ -37,9 +37,9 @@ async function boot() {
 
 function draw() {
   $('#app').innerHTML = `<h1>WARD Admin</h1><p class="muted">${esc(USER.email)} · <a href="#" onclick="mfaSetup();return false">🔐 Two-step login · الدخول بخطوتين</a> · <a href="#" onclick="sb.auth.signOut().then(boot);return false">log out</a></p>
-  <div class="tabs">${[['founding','Founding 100 · المؤسِّسات'],['cases','Cases · الشكاوى'],['enquiries','Enquiries · الاستفسارات'],['data','Data requests · طلبات البيانات'],['sellers','Sellers · البائعات'],['orders','Orders · الطلبات'],['payouts','Payouts · التحويلات'],['reviews','Reviews · التقييمات'],['vouchers','Vouchers · القسائم'],['sponsors','Sponsors · الرعاة'],['money','WARD revenue · إيرادات وَرد'],['settings','Settings · الإعدادات']]
+  <div class="tabs">${[['founding','Founding 100 · المؤسِّسات'],['cases','Cases · الشكاوى'],['enquiries','Enquiries · الاستفسارات'],['leads','Website forms · طلبات الموقع'],['data','Data requests · طلبات البيانات'],['sellers','Sellers · البائعات'],['orders','Orders · الطلبات'],['payouts','Payouts · التحويلات'],['reviews','Reviews · التقييمات'],['vouchers','Vouchers · القسائم'],['sponsors','Sponsors · الرعاة'],['money','WARD revenue · إيرادات وَرد'],['settings','Settings · الإعدادات']]
     .map(([k, l]) => `<button class="${TAB===k?'on':''}" onclick="TAB='${k}';draw()">${l}</button>`).join('')}</div><div id="pane">Loading…</div>`;
-  ({ founding, cases, enquiries, data: dataReq, sellers, orders, payouts, reviews, vouchers, sponsors, money, settings })[TAB]();
+  ({ founding, cases, enquiries, leads, data: dataReq, sellers, orders, payouts, reviews, vouchers, sponsors, money, settings })[TAB]();
 }
 
 async function sellers() {
@@ -214,6 +214,20 @@ async function enquiries() {
     <td>${esc(x.name)}<br><a href="https://wa.me/${esc(x.phone.replace(/\D/g,''))}" target="_blank">${esc(x.phone)}</a><br>${esc(x.email || '')}</td>
     <td>${esc(x.message)}</td><td>${tag(x.status)}</td></tr>`).join('')}</table></div>${(data || []).length ? '' : '<p class="muted">No enquiries.</p>'}`;
 }
+
+const LEAD_NAMES = { gifting: 'Corporate gifting quote', corporate: 'Corporate / sponsor', sellerhelp: 'Seller help', partners: 'Partner', waitlist: 'Buyer waitlist', investors: 'Investor' };
+async function leads() {
+  const { data, error } = await sb.from('site_leads').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) return $('#pane').innerHTML = `<p class="muted">${esc(error.code === '42P01' ? 'Run supabase/migrations/20261226_site_leads.sql first.' : error.message)}</p>`;
+  $('#pane').innerHTML = `<div class="note">Every homepage form (except Founding 100, which has its own tab) is saved here as well as emailed. · كل طلبات الموقع محفوظة هنا بالإضافة للإيميل.</div>
+  <div style="overflow-x:auto"><table><tr><th>Form</th><th>Details</th><th>Status</th><th>Notes</th></tr>
+  ${(data || []).map(x => `<tr><td><b>${esc(LEAD_NAMES[x.form] || x.form)}</b><br><span class="muted">${fmtDate(x.created_at)}</span></td>
+    <td>${Object.entries(x.data || {}).filter(([k]) => !['form','subject'].includes(k)).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join('<br>')}</td>
+    <td><select style="margin:0" onchange="lUpd(${x.id},{status:this.value})">${['new','contacted','done','spam'].map(k => `<option ${k === x.status ? 'selected' : ''}>${k}</option>`).join('')}</select></td>
+    <td><textarea style="margin:0" rows="2" onchange="lUpd(${x.id},{admin_notes:this.value})">${esc(x.admin_notes || '')}</textarea></td></tr>`).join('')}
+  </table></div>${(data || []).length ? '' : '<p class="muted">No website requests yet.</p>'}`;
+}
+async function lUpd(id, row) { const { error } = await sb.from('site_leads').update(row).eq('id', id); toast(error ? errMsg(error) : 'Saved'); leads(); }
 
 async function dataReq() {
   const { data } = await sb.from('data_requests').select('*').order('created_at', { ascending: false });
