@@ -18,6 +18,7 @@
   <div class="filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
     <select id="sort" style="max-width:220px;margin:0" aria-label="Sort"><option value="new">Newest · الأحدث</option><option value="low">Price: low to high · السعر: من الأقل</option><option value="high">Price: high to low · السعر: من الأعلى</option><option value="rating">Top rated · الأعلى تقييماً</option></select>
     <select id="emi" style="max-width:220px;margin:0" aria-label="Emirate"><option value="">All emirates · كل الإمارات</option></select>
+    <select id="minr" style="max-width:220px;margin:0" aria-label="Rating"><option value="">Any rating · كل التقييمات</option><option value="4">★ 4 & up · 4 نجوم فأكثر</option><option value="3">★ 3 & up · 3 نجوم فأكثر</option></select>
   </div>
   <div class="chips" id="chips"></div>
   <div id="shops"></div>
@@ -35,7 +36,7 @@ async function init() {
   await loadRates();
   Fav.sync();
   $('#emi').innerHTML += EMIRATES.map(e => `<option>${e}</option>`).join('');
-  $('#sort').onchange = render; $('#emi').onchange = render;
+  $('#sort').onchange = render; $('#emi').onchange = render; $('#minr').onchange = render;
   $('#chips').innerHTML = `<button class="chip on" data-c="">All · الكل</button>
     <button class="chip" data-c="fav">♥ My favourites · المفضّلة</button>
     <button class="chip" data-c="voucher">🌱 Advance Purchase Vouchers · قسائم الشراء المسبق</button>` +
@@ -102,7 +103,8 @@ function render() {
   const tCats = !t ? [] : RATES.filter(r => (r.name_en + ' ' + r.name_ar + ' ' + r.key).toLowerCase().split(/[\s&·,\/]+/).some(w => w && (w.includes(t) || (t.length >= 3 && stem(w) === stem(t))))).map(r => r.key);
   const list = ALL.filter(p => ((!CAT && (SELLER || p.kind !== 'voucher')) || (CAT === 'fav' && Fav.has(p.id)) || (CAT && CAT !== 'fav' && (CAT === 'voucher' ? p.kind === 'voucher' : p.category === CAT && p.kind !== 'voucher')))
     && (!t || tCats.includes(p.category) || (p.title + ' ' + (p.description || '') + ' ' + p.sellers.shop_name).toLowerCase().includes(t))
-    && (!$('#emi').value || p.sellers.emirate === $('#emi').value));
+    && (!$('#emi').value || p.sellers.emirate === $('#emi').value)
+    && (!$('#minr').value || ((PR[p.id] || {}).avg_rating || 0) >= +$('#minr').value));
   const so = $('#sort').value;
   if (so === 'low') list.sort((a, b) => a.price - b.price);
   else if (so === 'high') list.sort((a, b) => b.price - a.price);
