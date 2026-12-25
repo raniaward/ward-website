@@ -16,7 +16,12 @@ function toast(msg) {
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3800);
 }
-function errMsg(e) { return (e && (e.message || e.error_description)) || String(e); }
+function errMsg(e) {
+  const m = (e && (e.message || e.error_description)) || String(e);
+  // Two buyers took the last piece at the same moment: the database refuses the second order (stock can't go below 0).
+  if (/products_stock_check|not enough stock/i.test(m)) return 'Sorry, this item just sold out. · عذراً، نفدت الكمية للتو.';
+  return m;
+}
 
 let RATES = [];
 async function loadRates() {
