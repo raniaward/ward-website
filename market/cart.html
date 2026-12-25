@@ -206,10 +206,9 @@ $('#cf').onsubmit = async e => {
   $('#items').style.display = 'none'; $('#checkout').style.display = 'none';
   $('#done').style.display = 'block';
   $('#done').innerHTML = `<h2 style="margin-top:0">Thank you! · شكراً لكِ 🌷</h2>
-    <p>Your order is placed. Each shop will contact you on WhatsApp to confirm delivery.</p>
-    <p class="ar">وصلنا طلبك. سيتواصل معك كل متجر عبر واتساب لتأكيد التوصيل.</p>
+    <p>Your order is confirmed. ${f.get('email') ? 'A confirmation email is on its way. ' : ''}The shop will contact you to arrange delivery.</p>
+    <p class="ar">تم تأكيد طلبك. ${f.get('email') ? 'أرسلنا لكِ إيميل التأكيد. ' : ''}سيتواصل معك المتجر لترتيب التوصيل.</p>
     ${data.map(o => `<div class="card" style="background:var(--cream)"><div class="split"><span>Order <b>${esc(o.ref)}</b> · ${esc(o.shop || '')}</span><b>${aed(o.total)}</b></div>
-      <a class="btn small" target="_blank" href="https://wa.me/${esc((o.whatsapp || '').replace(/\D/g,''))}?text=${waText(o)}">Send order to the shop on WhatsApp · أرسلي الطلب إلى المتجر</a>
       <a class="btn small ghost" href="/market/order.html?ref=${encodeURIComponent(o.ref)}">Track · تابعي</a></div>`).join('')}
     <p class="muted">Advance Purchase Vouchers: your codes appear on the order page once payment is confirmed. · أكواد القسائم بتظهر في صفحة الطلب بعد تأكيد الدفع.</p>
     <p class="muted" style="margin-top:8px">${f.get('pay') === 'cod' ? 'Pay cash on delivery. ' : ''}Keep your order number. · احتفظي برقم الطلب. · <a href="/returns.html" target="_blank">Returns policy · سياسة الإرجاع</a></p>
